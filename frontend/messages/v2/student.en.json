@@ -3464,6 +3464,40 @@
       "submitTitle": "{n} questions still unanswered",
       "submitBody": "If you submit {part} now, blank questions count as wrong, and this part cannot be redone in the diagnostic test.",
       "submitConfirm": "Submit anyway"
+    },
+    "skillRunner": {
+      "tabTitle": "4-skill exercise set",
+      "tabsLabel": "Select a skill in the authored exercise set",
+      "skill": {
+        "LESEN": "Reading",
+        "HOEREN": "Listening",
+        "SPRECHEN": "Speaking",
+        "SCHREIBEN": "Writing"
+      },
+      "readingPassage": "Reading passage",
+      "speakingSelfNote": "Speaking is self-practice: ungraded and uses no AI quota. Listen to the sample, repeat aloud, then mark as practiced.",
+      "listenAudio": "Play German audio",
+      "showTranscript": "Show transcript",
+      "hideTranscript": "Hide transcript",
+      "listenSample": "Play sample",
+      "markSpoken": "Mark as practiced",
+      "spokenDone": "Practiced",
+      "reorderPlaceholder": "Tap words above or type the full sentence...",
+      "inputPlaceholder": "Type your answer in German...",
+      "showModel": "View model answer (no AI quota)",
+      "hideModel": "Hide model answer",
+      "progressSummary": "Answered {done}/{total} · Pass threshold: {threshold}%",
+      "submitAll": "Submit exercises",
+      "submitting": "Grading...",
+      "resultEyebrow": "4-skill exercise set result",
+      "resultPassed": "Passed — lesson completed",
+      "resultNotPassed": "Below {threshold}% — you can retry right away",
+      "resultFailed": "Could not submit exercises",
+      "passHint": "Completion recorded by the server (at least {threshold}% on graded items).",
+      "retryHint": "Score at least {threshold}% on server-graded items to complete this lesson.",
+      "selfPracticeTag": "Self-practice",
+      "retryBtn": "Retry set",
+      "extraAiPractice": "Extra AI practice"
     }
   }
 }

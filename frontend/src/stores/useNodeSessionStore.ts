@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import api from "@/lib/api";
+import type { SkillExercises } from "@/lib/skillExercises";
 
 // ── Types ──
 export interface VocabItem {
@@ -55,6 +56,7 @@ export interface NodeContent {
   phrases: Phrase[];
   examples: Example[];
   exercises: { theory_gate: unknown[]; practice: unknown[] };
+  skill_exercises?: SkillExercises | null;
   reading_passage: {
     text_de: string;
     text_vi_hover: string;

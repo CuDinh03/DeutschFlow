@@ -3464,6 +3464,40 @@
       "submitTitle": "Còn {n} câu chưa trả lời",
       "submitBody": "Nộp {part} bây giờ thì các câu bỏ trống bị tính sai, và phần này không làm lại được trong bài chẩn đoán.",
       "submitConfirm": "Vẫn nộp phần này"
+    },
+    "skillRunner": {
+      "tabTitle": "Bộ bài 4 kỹ năng",
+      "tabsLabel": "Chọn kỹ năng trong bộ bài soạn sẵn",
+      "skill": {
+        "LESEN": "Đọc",
+        "HOEREN": "Nghe",
+        "SPRECHEN": "Nói",
+        "SCHREIBEN": "Viết"
+      },
+      "readingPassage": "Bài đọc",
+      "speakingSelfNote": "Phần Nói là tự luyện không tính điểm và không tốn lượt AI. Bạn nghe mẫu, nói theo rồi bấm đánh dấu đã luyện.",
+      "listenAudio": "Nghe đoạn tiếng Đức",
+      "showTranscript": "Xem lời thoại",
+      "hideTranscript": "Ẩn lời thoại",
+      "listenSample": "Nghe mẫu",
+      "markSpoken": "Đánh dấu đã luyện nói",
+      "spokenDone": "Đã luyện nói",
+      "reorderPlaceholder": "Bấm từng từ phía trên hoặc gõ câu hoàn chỉnh...",
+      "inputPlaceholder": "Nhập câu trả lời bằng tiếng Đức...",
+      "showModel": "Xem câu mẫu (không tốn lượt AI)",
+      "hideModel": "Ẩn câu mẫu",
+      "progressSummary": "Đã làm {done}/{total} câu · Ngưỡng hoàn thành: {threshold}%",
+      "submitAll": "Nộp bộ bài",
+      "submitting": "Đang chấm bài...",
+      "resultEyebrow": "Kết quả bộ bài 4 kỹ năng",
+      "resultPassed": "Đạt ngưỡng — đã hoàn thành bài này",
+      "resultNotPassed": "Chưa đạt ngưỡng {threshold}% — bạn có thể làm lại ngay",
+      "resultFailed": "Chưa nộp được bài",
+      "passHint": "Máy chủ đã ghi nhận hoàn thành (từ {threshold}% trên các câu chấm điểm).",
+      "retryHint": "Cần đạt từ {threshold}% trên các câu máy chủ chấm để hoàn thành bài.",
+      "selfPracticeTag": "Tự luyện",
+      "retryBtn": "Làm lại bộ bài",
+      "extraAiPractice": "Luyện thêm với AI"
     }
   }
 }
