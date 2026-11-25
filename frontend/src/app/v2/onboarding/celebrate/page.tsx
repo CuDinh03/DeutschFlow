@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, BookOpen, Flame, ListChecks, Map, Mic, Repeat, Star, Target } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, ListChecks, Map, Mic, Repeat, Target } from 'lucide-react'
 import { GaBtn, GaGlyph, GaIcon } from '@/components/ui-v2'
 import { useTracking } from '@/hooks/useTracking'
 import { getMyLearningProfile } from '@/lib/profileApi'
@@ -104,7 +104,7 @@ function CelebrateContent() {
         {...enter}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: reduceMotion ? 0 : 0.35, ease: 'easeOut' }}
-        className="rounded-ga border border-ga-line bg-ga-card p-4 shadow-ga-card-hover lg:p-6"
+        className="rounded-ga-lg border border-ga-line bg-ga-card p-5 shadow-ga-md lg:p-7"
         data-testid="celebrate"
         aria-live="polite"
       >
@@ -115,13 +115,13 @@ function CelebrateContent() {
           <p className="max-w-md text-ga-small text-ga-muted">{t(bodyKey(kind, passed))}</p>
 
           <div className="mt-1 flex flex-wrap justify-center gap-2">
-            <Pill icon={<Flame size={14} aria-hidden="true" />} label={t('celebrate.pillStreak')} tone="orange" />
-            <Pill icon={<Star size={14} aria-hidden="true" />} label={t(`celebrate.pill.${PILL_KEY[kind]}`)} tone="gold" />
+            <Pill icon={<Check size={14} aria-hidden="true" />} label={t('celebrate.pillStreak')} tone="orange" />
+            <Pill icon={<Target size={14} aria-hidden="true" />} label={t(`celebrate.pill.${PILL_KEY[kind]}`)} tone="gold" />
           </div>
         </div>
 
         {mentorName && (
-          <div className="mt-5 flex items-center gap-3 rounded-ga border border-ga-gold bg-ga-yellow-soft p-3" data-testid="celebrate-mentor">
+          <div className="mt-5 flex items-center gap-3 rounded-ga-md border border-ga-gold bg-ga-yellow-soft p-3.5" data-testid="celebrate-mentor">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-ga-pill bg-ga-yellow">
               <GaIcon name="person" size={22} className="text-ga-ink" />
             </div>
@@ -133,14 +133,14 @@ function CelebrateContent() {
           </div>
         )}
 
-        <div className="mt-5 rounded-ga border border-ga-line">
+        <div className="mt-5 overflow-hidden rounded-ga-md border border-ga-line">
           <div className="border-b border-ga-line px-4 py-3">
             <p className="ga-ui text-ga-eyebrow uppercase text-ga-muted">{t('celebrate.weekCap')}</p>
           </div>
           <ol className="divide-y divide-ga-line">
             {week.map(({ key, Icon, title, sub }) => (
               <li key={key} className="flex items-center gap-3 px-4 py-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-ga bg-ga-accent-soft text-ga-accent" aria-hidden="true">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-ga-sm bg-ga-accent-soft text-ga-accent" aria-hidden="true">
                   <Icon size={18} />
                 </span>
                 <div className="min-w-0">

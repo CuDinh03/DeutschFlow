@@ -497,13 +497,13 @@ function V2OnboardingFunnel() {
     await continueAfterProfileSaved(currentLevel, null);
   };
 
-  const card = "rounded-ga border border-ga-line bg-ga-card p-4 lg:p-6 shadow-ga-card-hover space-y-4";
+  const card = "rounded-ga-lg border border-ga-line bg-ga-card p-5 lg:p-7 shadow-ga-md space-y-4";
   // GaBtn ép whitespace-nowrap + h-11: nhãn CTA tiếng Việt dài tràn ngang ở khổ 320px.
   const btnWrap = "h-auto min-h-[44px] whitespace-normal py-2.5 text-center lg:h-11 lg:whitespace-nowrap lg:py-0";
 
   const mentorCard = mentor ? (
     <div className="space-y-1.5">
-      <div className="rounded-ga border border-ga-gold bg-ga-yellow-soft p-3 flex items-center gap-3">
+      <div className="rounded-ga-md border border-ga-gold bg-ga-yellow-soft p-3.5 flex items-center gap-3">
         <div className="w-11 h-11 rounded-ga-pill bg-ga-yellow flex items-center justify-center shrink-0"><GaIcon name="person" size={22} className="text-ga-ink" /></div>
         <div className="min-w-0">
           <p className="ga-ui text-ga-eyebrow uppercase text-ga-muted">{t("pace.mentorLabel")}</p>
@@ -514,7 +514,7 @@ function V2OnboardingFunnel() {
       {mentor.upsellCode && mentorUpsellEnabled && !hideUpsell && (
         <button type="button"
           onClick={() => { trackEvent('onboarding_mentor_upsell_clicked', { mentor: mentor.code, upsell: mentor.upsellCode }); router.push(PRICING_ROUTE); }}
-          className="w-full text-left text-ga-caption text-ga-ink bg-ga-yellow-soft border border-dashed border-ga-gold rounded-ga px-3 py-2">
+          className="w-full text-left text-ga-caption text-ga-ink bg-ga-yellow-soft border border-dashed border-ga-gold rounded-ga-sm px-3.5 py-2.5">
           {t.rich("pace.upsell", {
             name: mentor.upsellDisplayName ?? "",
             tagline: mentorTaglineSuffix(mentor.upsellCode),
@@ -558,7 +558,7 @@ function V2OnboardingFunnel() {
   return (
     <GaAuthShell wide>
       <div className="mx-auto w-full max-w-lg overflow-x-clip">
-        <div className="rounded-ga border border-ga-line bg-ga-card p-4 mb-4">
+        <div className="rounded-ga-md border border-ga-line bg-ga-card p-4 mb-4 shadow-ga-sm">
           <p className="ga-ui text-ga-body font-semibold text-ga-ink">{t("intro.title")}</p>
           <p className="mt-1 text-ga-small text-ga-muted">{t("intro.subtitle")}</p>
         </div>
@@ -640,7 +640,7 @@ function V2OnboardingFunnel() {
                         void syncGuestSession('TASTE', undefined, { quickWin: { correct: isCorrect, choice: opt } });
                         if (isCorrect) trackEvent('onboarding_quickwin_completed', { correct: true });
                       }}
-                      className={`ga-ui w-full text-left p-3 rounded-ga border text-ga-small transition-colors duration-150 disabled:cursor-default ${
+                      className={`ga-ui w-full text-left p-3.5 rounded-ga-sm border text-ga-small transition-colors duration-150 disabled:cursor-default ${
                         answered && isCorrect ? "border-ga-green bg-ga-green-soft font-bold text-ga-ink"
                         : picked ? "border-ga-red bg-ga-red-soft text-ga-red"
                         : "border-ga-line text-ga-ink hover:border-ga-subtle"}`}>
@@ -665,7 +665,7 @@ function V2OnboardingFunnel() {
           {step === STEP_AUTH_GATE && isGuest && (
             <motion.div key="s6" initial={{opacity:0,x:30}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-30}} onAnimationComplete={focusHeading} className={`${card} text-center`}>
               {mentor && (
-                <div className="rounded-ga border border-ga-gold bg-ga-yellow-soft p-3 flex items-center gap-3 text-left">
+                <div className="rounded-ga-md border border-ga-gold bg-ga-yellow-soft p-3.5 flex items-center gap-3 text-left">
                   <div className="w-11 h-11 rounded-ga-pill bg-ga-yellow flex items-center justify-center shrink-0"><GaIcon name="person" size={22} className="text-ga-ink" /></div>
                   <div className="min-w-0">
                     <p className="ga-ui text-ga-eyebrow uppercase text-ga-muted">{t("pace.mentorLabel")}</p>
@@ -704,20 +704,20 @@ function V2OnboardingFunnel() {
                 <GaIcon name={(TEST_SKILL_CHIP[questions[currentQ].skillSection] ?? TEST_SKILL_CHIP.SCHREIBEN).icon} size={11} />
                 {t((TEST_SKILL_CHIP[questions[currentQ].skillSection] ?? TEST_SKILL_CHIP.SCHREIBEN).labelKey as never)}
               </span>
-              {questions[currentQ].audioTranscript && <div className="flex items-start gap-1.5 rounded-ga bg-ga-surface p-3 text-ga-caption text-ga-muted italic"><GaIcon name="volume_up" size={13} className="mt-[2px]" /><span>&quot;{questions[currentQ].audioTranscript}&quot;</span></div>}
+              {questions[currentQ].audioTranscript && <div className="flex items-start gap-1.5 rounded-ga-sm bg-ga-surface p-3 text-ga-caption text-ga-muted italic"><GaIcon name="volume_up" size={13} className="mt-[2px]" /><span>&quot;{questions[currentQ].audioTranscript}&quot;</span></div>}
               <p className="text-ga-small font-medium text-ga-ink whitespace-pre-line break-words">{questions[currentQ].questionDe}</p>
               {questions[currentQ].questionVi && <p className="text-ga-caption text-ga-subtle">{questions[currentQ].questionVi}</p>}
               {questions[currentQ].options ? (
                 <div className="space-y-2" role="radiogroup" aria-label={questions[currentQ].questionDe}>{questions[currentQ].options!.map((opt,i) => (
                   <button key={i} type="button" role="radio" aria-checked={testAnswers[questions[currentQ].id]===opt} onClick={() => setTestAnswers(a => ({...a,[questions[currentQ].id]:opt}))}
-                    className={`ga-ui w-full text-left p-3 rounded-ga border text-ga-small transition-colors duration-150 ${testAnswers[questions[currentQ].id]===opt?"border-ga-gold bg-ga-yellow-soft font-bold text-ga-ink":"border-ga-line text-ga-ink hover:border-ga-subtle"}`}>
+                    className={`ga-ui w-full text-left p-3.5 rounded-ga-sm border text-ga-small transition-colors duration-150 ${testAnswers[questions[currentQ].id]===opt?"border-ga-gold bg-ga-yellow-soft font-bold text-ga-ink":"border-ga-line text-ga-ink hover:border-ga-subtle"}`}>
                     {String.fromCharCode(65+i)}. {opt}
                   </button>
                 ))}</div>
               ) : (
                 <textarea value={testAnswers[questions[currentQ].id]??""} onChange={e => setTestAnswers(a => ({...a,[questions[currentQ].id]:e.target.value}))}
                   aria-label={questions[currentQ].questionDe}
-                  placeholder={t("test.writePlaceholder")} className="ga-ui w-full rounded-ga border border-ga-line bg-ga-card px-3 py-2 text-ga-small text-ga-ink outline-none resize-none" rows={3} />
+                  placeholder={t("test.writePlaceholder")} className="ga-ui w-full rounded-ga-sm border border-ga-line bg-ga-card px-3.5 py-2.5 text-ga-small text-ga-ink outline-none resize-none" rows={3} />
               )}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 lg:flex-nowrap lg:gap-0">
                 {currentQ > 0
@@ -746,7 +746,7 @@ function V2OnboardingFunnel() {
                 })}
               </p>
               {!testResult.passed && testResult.weakModules && (
-                <div className="rounded-ga border border-ga-gold bg-ga-yellow-soft p-3 text-left">
+                <div className="rounded-ga-md border border-ga-gold bg-ga-yellow-soft p-3.5 text-left">
                   <p className="text-ga-caption text-ga-ink">{t("result.weakModules", { modules: testResult.weakModules.join(", ") })}</p>
                   <p className="mt-1 text-ga-eyebrow normal-case tracking-normal font-normal text-ga-muted">{t("result.retryAfter", { days: testResult.retryAfterDays ?? 3 })}</p>
                 </div>

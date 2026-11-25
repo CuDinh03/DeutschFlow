@@ -95,7 +95,7 @@ function formatIsoDate(iso: string, locale: string): string {
 }
 
 const inputCls =
-  'ga-ui w-full rounded-ga border border-ga-line bg-ga-card px-3.5 py-2.5 text-ga-body text-ga-ink outline-none transition-colors focus:border-ga-accent'
+  'ga-ui w-full rounded-ga-sm border border-ga-line bg-ga-card px-3.5 py-2.5 text-ga-body text-ga-ink outline-none transition-colors focus:border-ga-accent'
 
 function ProfileBody() {
   const t = useTranslations('v2.account.profile')
@@ -336,7 +336,7 @@ function ProfileBody() {
               key={tabItem.id}
               type="button"
               onClick={() => setTab(tabItem.id)}
-              className={`ga-ui min-h-[40px] rounded-ga border px-[14px] py-2 text-ga-small font-semibold transition-colors lg:min-h-0 ${
+              className={`ga-ui min-h-[40px] rounded-ga-pill border px-4 py-2 text-ga-small font-semibold transition-colors lg:min-h-0 ${
                 tab === tabItem.id
                   ? 'border-ga-ink bg-ga-ink text-ga-card'
                   : 'border-ga-border bg-ga-card text-ga-muted hover:border-ga-ink hover:text-ga-ink'
@@ -593,13 +593,13 @@ function ProfileBody() {
               <SecurityActivity />
 
               {/* Vùng nguy hiểm — xoá vĩnh viễn */}
-              <div className="max-w-md rounded-ga border border-ga-red/40 bg-ga-red/5 p-5">
+              <div className="max-w-md rounded-ga-md border border-ga-red/40 bg-ga-red/5 p-5 shadow-ga-sm">
                 <h3 className="ga-ui text-ga-body font-semibold text-ga-red">{t('dangerTitle')}</h3>
                 <p className="ga-ui mt-1 text-ga-small text-ga-muted">{t('deleteAccountDesc')}</p>
                 {deleteBlocked && (
                   <p
                     role="alert"
-                    className="ga-ui mt-3 rounded-ga border border-ga-line bg-ga-card px-3 py-2 text-ga-small text-ga-ink"
+                    className="ga-ui mt-3 rounded-ga-sm border border-ga-line bg-ga-card px-3.5 py-2 text-ga-small text-ga-ink"
                   >
                     {deleteBlocked}
                   </p>

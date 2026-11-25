@@ -5,7 +5,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { BookOpen, ChevronRight, ClipboardList, GripHorizontal, Headphones, Highlighter, Lightbulb, ListChecks, MoveHorizontal, PenLine, Send, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { BookOpen, ChevronRight, ClipboardList, GripHorizontal, Headphones, Highlighter, Lightbulb, ListChecks, MoveHorizontal, PenLine, Send, SlidersHorizontal } from 'lucide-react'
 import { apiMessage } from '@/lib/api'
 import {
   WRITING_KEY,
@@ -165,7 +165,7 @@ function PracticeTeilPage() {
           { target: 'task', icon: ClipboardList, title: tt('writing.task.t'), body: tt('writing.task.p') },
           { target: 'editor', icon: PenLine, title: tt('writing.editor.t'), body: tt('writing.editor.p') },
           strategyStep,
-          { target: 'submit', icon: Sparkles, title: tt('writing.grade.t'), body: tt('writing.grade.p') },
+          { target: 'submit', icon: Send, title: tt('writing.grade.t'), body: tt('writing.grade.p') },
         ]
       : tourKey === 'exam.hoeren'
         ? [
@@ -444,7 +444,6 @@ function PracticeTeilPage() {
       <>
         {errorBar}
         <span className="ga-ui min-w-0 flex-1 basis-full text-ga-small text-ga-muted lg:basis-auto">
-          <Sparkles size={14} className="mr-1 inline" aria-hidden />
           {t('aiNote')}
         </span>
         <FootBtn quiet disabled={leaving} onClick={() => void saveAndLeave()}>{t('saveExit')}</FootBtn>
