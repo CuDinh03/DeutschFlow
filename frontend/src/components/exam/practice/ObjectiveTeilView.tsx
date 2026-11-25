@@ -812,7 +812,7 @@ function ScoreLine({ result }: { result: PracticeTeilResult }) {
   const t = useTranslations('v2.student.practice')
   const fmt = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 })
   return (
-    <div className="ga-ui mb-4 flex flex-wrap items-center gap-4 border border-ga-line bg-ga-card px-4 py-3">
+    <div className="ga-ui mb-4 flex flex-wrap items-center gap-4 rounded-ga-md border border-ga-line bg-ga-card px-4 py-3.5 shadow-ga-sm">
       <span className="font-ga-display text-ga-stat-m tabular-nums text-ga-ink">
         {fmt(result.score)} <span className="text-ga-body text-ga-muted">/ {fmt(result.max)}</span>
       </span>
@@ -827,7 +827,7 @@ function ScoreLine({ result }: { result: PracticeTeilResult }) {
 function Examples({ examples }: { examples: NonNullable<PracticeTeilData['examples']> }) {
   const t = useTranslations('v2.student.practice')
   return (
-    <section className="ga-ui mb-4 rounded-ga border border-dashed border-ga-line bg-ga-card px-4 py-3">
+    <section className="ga-ui mb-4 rounded-ga-md border border-dashed border-ga-line bg-ga-card px-4 py-3">
       <p className="mb-1.5 text-ga-eyebrow uppercase text-ga-muted">{t('examples')}</p>
       <ol className="space-y-1.5">
         {examples.map((ex, i) => (
@@ -856,7 +856,7 @@ function highlight(text: string, evidence: string[]): React.ReactNode {
     if (!best) break
     if (best.at > 0) parts.push(rest.slice(0, best.at))
     parts.push(
-      <mark key={key++} className="ga-evidence-glow rounded-ga bg-ga-yellow-soft text-ga-ink shadow-[inset_0_-2px_0_var(--ga-yellow)]">
+      <mark key={key++} className="ga-evidence-glow rounded-ga-xs bg-ga-yellow-soft text-ga-ink shadow-[inset_0_-2px_0_var(--ga-yellow)]">
         {best.ev}
       </mark>,
     )
@@ -1232,7 +1232,7 @@ function SituationRow({
       onClick={onOpen}
       aria-pressed={active}
       className={cn(
-        'ga-ui flex w-full scroll-mt-14 flex-col gap-2 rounded-ga border bg-ga-card px-3.5 py-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
+        'ga-ui flex w-full scroll-mt-14 flex-col gap-2 rounded-ga-md border bg-ga-card px-4 py-3.5 text-left shadow-ga-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
         active ? 'border-ga-navy bg-ga-yellow-soft shadow-[inset_3px_0_0_var(--ga-yellow)]' : 'border-ga-line hover:bg-ga-bg',
       )}
     >
@@ -1279,7 +1279,7 @@ function GapOverview({
               onClick={() => onOpen(it.id)}
               aria-current={active === it.id}
               className={cn(
-                'ga-ui flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-ga border px-1 text-ga-caption focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
+                'ga-ui flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-ga-xs border px-1 text-ga-caption focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
                 active === it.id ? 'border-ga-yellow bg-ga-yellow-soft' : 'border-ga-line bg-ga-card hover:bg-ga-bg',
               )}
             >
@@ -1336,7 +1336,7 @@ function GappedText({
           {teil.stimulus_ad}
         </aside>
       )}
-      <div lang="de" className="ga-ui mb-4 whitespace-pre-wrap break-words border border-ga-line bg-ga-card px-4 py-4 text-ga-body-lg leading-[2.3] text-ga-ink lg:px-5">
+      <div lang="de" className="ga-ui mb-4 whitespace-pre-wrap break-words rounded-ga-md border border-ga-line bg-ga-card px-5 py-4 text-ga-body-lg leading-[2.3] text-ga-ink shadow-ga-sm lg:px-6">
         {segments.map((seg, i) => {
           if (seg.kind === 'text') return <span key={i}>{seg.node}</span>
           const it = byGap.get(seg.gap)
@@ -1376,7 +1376,7 @@ function GappedText({
 function UnusedOptions({ result }: { result: PracticeTeilResult }) {
   const t = useTranslations('v2.student.practice')
   return (
-    <details className="ga-ui mt-4 rounded-ga-touch border border-ga-line bg-ga-card">
+    <details className="ga-ui mt-4 rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-ga-small font-semibold">
         {t('unusedTitle', { count: result.unusedOptions.length })}
         <ChevronDown size={14} aria-hidden />

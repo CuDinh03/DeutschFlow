@@ -3,7 +3,7 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { ArrowLeft, BookOpen, EyeOff, Headphones, Layers, Lock, Mic, PenLine, Play, Sparkles, Timer, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, BookOpen, EyeOff, Headphones, Layers, Lock, Mic, PenLine, Play, Timer, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Glyph } from '@/components/exam/today/visual'
 import { TourHelpButton, useScreenTour } from '@/components/exam/tour/ScreenTour'
@@ -63,7 +63,7 @@ export function MockStart({ examTitle, points, running, oralTaken = true, backHr
 
   const startLabel = mode === 'oral' ? t('startOral') : running ? t('continueWritten') : mode === 'all' ? t('startAll') : t('startWritten')
   const btn =
-    'group ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-touch bg-ga-ink px-5 text-ga-body font-semibold text-ga-card transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2'
+    'group ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-pill bg-ga-yellow px-6 text-ga-body font-semibold text-ga-ink shadow-ga-sm transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-[0.97] active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2'
 
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-7 px-4 py-6 sm:px-6 lg:py-8">
@@ -86,7 +86,7 @@ export function MockStart({ examTitle, points, running, oralTaken = true, backHr
           href={oralHref}
           className="ga-ui -mt-3 inline-flex min-h-10 items-center gap-2 self-start rounded-ga-pill border border-ga-line bg-ga-card py-2 pl-2.5 pr-3.5 text-ga-small font-medium text-ga-ink transition-[border-color,transform] duration-ga-fast hover:-translate-y-px hover:border-ga-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
         >
-          <Sparkles size={16} className="text-ga-navy" aria-hidden /> {t('suggestOral')}
+          <Mic size={16} className="text-ga-navy" aria-hidden /> {t('suggestOral')}
           <span className="font-normal text-ga-muted">{t('suggestOralMeta')}</span>
         </Link>
       )}
@@ -107,7 +107,7 @@ export function MockStart({ examTitle, points, running, oralTaken = true, backHr
               onClick={() => setMode(m.id)}
               onKeyDown={(e) => onKey(e, i)}
               className={cn(
-                'ga-ui flex min-h-16 items-center gap-3 rounded-ga-touch border-[1.5px] bg-ga-card p-3.5 text-left transition-[border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2',
+                'ga-ui flex min-h-16 items-center gap-3 rounded-ga-md border-[1.5px] bg-ga-card p-4 text-left shadow-ga-sm transition-[border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2',
                 on ? 'border-ga-ink ring-1 ring-inset ring-ga-ink' : 'border-ga-line hover:border-ga-line-strong',
               )}
             >
@@ -123,7 +123,7 @@ export function MockStart({ examTitle, points, running, oralTaken = true, backHr
         })}
       </div>
 
-      <ul className="border-t border-ga-line" aria-label={t('partsLabel')}>
+      <ul className="rounded-ga-md border border-ga-line bg-ga-card px-4 py-1 shadow-ga-sm" aria-label={t('partsLabel')}>
         {TELC_B1_PARTS.map((p) => {
           const off = mode === 'oral' ? !p.oral : mode === 'written' ? p.oral : false
           const pts = points?.[p.id] ?? p.points
@@ -131,7 +131,7 @@ export function MockStart({ examTitle, points, running, oralTaken = true, backHr
             <li
               key={p.id}
               aria-hidden={off || undefined}
-              className={cn('ga-ui grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-3 border-b border-ga-line px-1 py-2.5 text-ga-body transition-opacity duration-200', off && 'opacity-35')}
+              className={cn('ga-ui grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-3 border-b border-ga-line px-1 py-3 text-ga-body transition-opacity duration-200 last:border-b-0', off && 'opacity-35')}
             >
               <Glyph icon={PART_ICON[p.id]} size="sm" />
               <span lang="de" className="text-ga-ink">{t(`part.${p.id}`)}</span>

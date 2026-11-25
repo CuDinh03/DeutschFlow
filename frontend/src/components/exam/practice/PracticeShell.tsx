@@ -134,7 +134,7 @@ export function PracticeShell({
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-ga-bg">
-      <header className="shrink-0 border-b border-ga-line bg-ga-card">
+      <header className="shrink-0 border-b border-ga-line bg-ga-card/95 backdrop-blur-md">
         <div className="flex min-h-14 items-center gap-2 px-2 py-1.5 lg:gap-3 lg:px-4">
           {onExit ? (
             <button type="button" onClick={onExit} aria-label={back} title={back} className={EXIT_CLASS}>
@@ -189,10 +189,10 @@ export function PracticeShell({
                   role="timer"
                   aria-live="off"
                   className={cn(
-                    'ga-ui inline-flex shrink-0 items-center gap-1.5 rounded-ga-pill px-2.5 py-1 text-ga-body font-semibold tabular-nums transition-colors duration-[240ms]',
-                    tone === 'normal' && 'text-ga-ink',
-                    tone === 'warn' && 'bg-ga-warning-soft text-ga-warning',
-                    tone === 'danger' && 'ga-timer-pulse bg-ga-red-soft text-ga-red',
+                    'ga-ui inline-flex shrink-0 items-center gap-1.5 rounded-ga-pill border px-3 py-1 text-ga-body font-semibold tabular-nums transition-colors duration-[240ms]',
+                    tone === 'normal' && 'border-ga-line bg-ga-bg text-ga-ink',
+                    tone === 'warn' && 'border-transparent bg-ga-warning-soft text-ga-warning',
+                    tone === 'danger' && 'ga-timer-pulse border-transparent bg-ga-red-soft text-ga-red',
                   )}
                 >
                   <Clock size={16} aria-hidden />
@@ -249,7 +249,7 @@ export function TipsCard({ steps, onClose }: { steps: string[]; onClose: () => v
   const t = useTranslations('v2.student.practice')
   if (steps.length === 0) return null
   return (
-    <section aria-label={t('tips')} className="relative mb-4 rounded-ga-touch bg-ga-yellow-soft px-4 py-3 pr-12">
+    <section aria-label={t('tips')} className="relative mb-4 rounded-ga-md border border-ga-yellow/35 bg-ga-yellow-soft px-4 py-3.5 pr-12 shadow-ga-sm">
       <h2 className="ga-ui mb-1.5 flex items-center gap-2 text-ga-small font-semibold text-ga-ink">
         <Lightbulb size={16} aria-hidden />
         {t('tipsTitle')}

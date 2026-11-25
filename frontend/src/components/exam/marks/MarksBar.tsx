@@ -37,7 +37,7 @@ export function MarksBar({ marks, touch = false, full = true }: { marks: Passage
   }, [touch])
   const icon = 'inline-flex h-9 w-9 items-center justify-center rounded-ga-touch text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus disabled:opacity-35 disabled:hover:bg-transparent'
   return (
-    <div data-tour="marks" className="ga-ui mb-4 border border-ga-line bg-ga-card px-3 py-2">
+    <div data-tour="marks" className="ga-ui mb-4 rounded-ga-md border border-ga-line bg-ga-card px-3.5 py-2.5 shadow-ga-sm">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className="inline-flex items-center gap-1.5 text-ga-eyebrow uppercase text-ga-muted">
           <Highlighter size={14} aria-hidden /> <span className={touch ? 'sr-only' : undefined}>{t('bar.title')}</span>
@@ -45,7 +45,7 @@ export function MarksBar({ marks, touch = false, full = true }: { marks: Passage
         <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ga-caption text-ga-ink" aria-label={t('bar.legend')}>
           {MARK_COLORS.map((c) => (
             <li key={c} className="inline-flex items-center gap-1.5">
-              <span aria-hidden className={cn('h-3 w-5 rounded-ga border border-ga-line-strong', SWATCH[c])} />
+              <span aria-hidden className={cn('h-3 w-5 rounded-ga-xs border border-ga-line-strong', SWATCH[c])} />
               {touch ? t(c === 'y' ? 'shortY' : c === 'g' ? 'shortG' : 'shortP') : t(c === 'y' ? 'colorY' : c === 'g' ? 'colorG' : 'colorP')}
             </li>
           ))}

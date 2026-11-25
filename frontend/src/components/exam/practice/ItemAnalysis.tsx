@@ -139,7 +139,7 @@ export function ItemAnalysis({
             <p className="mt-3 text-ga-caption font-semibold uppercase tracking-wide text-ga-muted">{t('evidence')}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5" lang="de">
               {item.evidence.map((e) => (
-                <mark key={e} className="rounded-ga bg-ga-yellow-soft px-1.5 py-0.5 text-ga-small text-ga-ink">
+                <mark key={e} className="rounded-ga-xs bg-ga-yellow-soft px-1.5 py-0.5 text-ga-small text-ga-ink">
                   {e}
                 </mark>
               ))}
@@ -179,7 +179,7 @@ function Block({
   return (
     <section
       className={cn(
-        'mb-2.5 rounded-ga-touch px-3.5 py-3 leading-relaxed',
+        'mb-2.5 rounded-ga-sm px-3.5 py-3 leading-relaxed',
         tone === 'ok' && 'bg-ga-green-soft',
         tone === 'bad' && 'bg-ga-red-soft',
         tone === 'neutral' && 'border border-ga-line bg-ga-bg',

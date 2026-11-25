@@ -52,7 +52,7 @@ export function OralPrep({ session, blueprint, notes, onNotesChange, onSaveNotes
         {materials.length > 0 && (
           <div className="flex flex-col gap-4" data-testid="prep-materials">
             {materials.map((m) => (
-              <section key={m.teilNo} className="rounded-ga-touch border border-ga-line bg-ga-card p-4 sm:p-5" aria-labelledby={`prep-teil-${m.teilNo}`}>
+              <section key={m.teilNo} className="rounded-ga-md border border-ga-line bg-ga-card p-4 shadow-ga-sm sm:p-5" aria-labelledby={`prep-teil-${m.teilNo}`}>
                 <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                   <h2 id={`prep-teil-${m.teilNo}`} className="font-ga-display text-ga-h3 text-ga-ink">
                     {t('teilCap', { n: m.teilNo })} · <span lang="de">{m.title}</span>
@@ -72,7 +72,7 @@ export function OralPrep({ session, blueprint, notes, onNotesChange, onSaveNotes
                           onClick={() => onChoose(m.teilNo, idx)}
                           disabled={busy}
                           aria-pressed={m.chosenIndex === idx}
-                          className={`ga-ui mb-2 min-h-11 w-full rounded-ga-touch border px-3 text-left text-ga-small font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus ${
+                          className={`ga-ui mb-2 min-h-11 w-full rounded-ga-pill border px-4 text-left text-ga-small font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus ${
                             m.chosenIndex === idx ? 'border-ga-ink bg-ga-ink text-ga-bg' : 'border-ga-line bg-ga-card text-ga-ink hover:bg-ga-side-active'
                           }`}
                           data-testid={`choose-${m.teilNo}-${idx}`}
@@ -99,7 +99,7 @@ export function OralPrep({ session, blueprint, notes, onNotesChange, onSaveNotes
           <textarea
             id="prep-notes"
             lang="de"
-            className="min-h-[160px] w-full rounded-ga-touch border border-ga-line bg-ga-card p-3 font-ga-display text-[16px] leading-relaxed text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+            className="min-h-[160px] w-full rounded-ga-md border border-ga-line bg-ga-card p-4 font-ga-display text-[16px] leading-relaxed text-ga-ink shadow-ga-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
             value={notes}
             onChange={(e) => onNotesChange(e.target.value)}
             onBlur={onSaveNotes}
@@ -112,7 +112,7 @@ export function OralPrep({ session, blueprint, notes, onNotesChange, onSaveNotes
 
       <aside className="flex flex-col gap-3 lg:sticky lg:top-0 lg:self-start">
         {blueprint && blueprint.parts.length > 0 && (
-          <div className="rounded-ga-touch border border-ga-line bg-ga-card p-4" data-testid="prep-order">
+          <div className="rounded-ga-md border border-ga-line bg-ga-card p-4 shadow-ga-sm" data-testid="prep-order">
             <h2 className="ga-ui mb-2 flex items-center gap-2 text-ga-body font-semibold text-ga-ink">
               <ListOrdered size={16} aria-hidden /> {t('oral.prep.order')}
             </h2>
@@ -138,7 +138,7 @@ export function OralPrep({ session, blueprint, notes, onNotesChange, onSaveNotes
           type="button"
           onClick={onEnter}
           disabled={busy || mustChoose || micGate}
-          className="ga-ui inline-flex min-h-12 items-center justify-center gap-2 rounded-ga-touch bg-ga-ink px-5 text-ga-body font-semibold text-ga-bg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2 disabled:opacity-40"
+          className="ga-ui inline-flex min-h-12 items-center justify-center gap-2 rounded-ga-pill bg-ga-yellow px-6 text-ga-body font-semibold text-ga-ink shadow-ga-sm hover:brightness-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2 disabled:opacity-40"
           data-testid="prep-enter"
         >
           <Play size={16} aria-hidden /> {t('oral.prep.enterNow')} <ChevronRight size={16} aria-hidden className="-ml-1" />

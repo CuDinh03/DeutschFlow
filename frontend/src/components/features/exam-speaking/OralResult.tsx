@@ -90,7 +90,7 @@ export function OralResult({ result, blueprint, sessionId, againHref, returnHref
         </h1>
       </header>
 
-      <section className="rounded-ga-touch border border-ga-line bg-ga-card p-5" aria-label={t('scoreLabel')} data-testid="oral-result-score">
+      <section className="rounded-ga-lg border border-ga-line bg-ga-card p-5 shadow-ga-md" aria-label={t('scoreLabel')} data-testid="oral-result-score">
         <p className="font-ga-display text-ga-display-m tabular-nums text-ga-ink">
           {fmt(total)} <small className="text-ga-h2 text-ga-muted">/ {fmt(max)}</small>
         </p>
@@ -121,7 +121,7 @@ export function OralResult({ result, blueprint, sessionId, againHref, returnHref
         <h2 id="oral-parts-title" className="mb-3 font-ga-display text-ga-h2 text-ga-ink">
           {t('partsTitle')}
         </h2>
-        <ul className="border-t border-ga-line">
+        <ul className="overflow-hidden rounded-ga-md border border-ga-line bg-ga-card px-4 py-1 shadow-ga-sm">
           {(sheet.parts ?? []).map((p) => {
             const Icon = TEIL_ICON[p.teilNo] ?? MessageCircle
             return (
@@ -154,7 +154,7 @@ export function OralResult({ result, blueprint, sessionId, againHref, returnHref
       </section>
 
       <section className="flex flex-col gap-3" aria-labelledby="oral-review-title">
-        <div className="flex flex-wrap items-center gap-3 rounded-ga-touch border border-ga-line bg-ga-card p-4">
+        <div className="flex flex-wrap items-center gap-3 rounded-ga-md border border-ga-line bg-ga-card p-4 shadow-ga-sm">
           <GaGlyph icon={MessageCircle} />
           <p id="oral-review-title" className="ga-ui min-w-[12rem] flex-1 text-ga-body text-ga-ink">
             {t('reviewDesc')}
@@ -163,7 +163,7 @@ export function OralResult({ result, blueprint, sessionId, againHref, returnHref
             type="button"
             onClick={() => void openReview()}
             aria-expanded={review.state === 'open'}
-            className="ga-ui inline-flex min-h-11 items-center gap-2 rounded-ga-touch border border-ga-line bg-ga-card px-4 text-ga-body font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+            className="ga-ui inline-flex min-h-11 items-center gap-2 rounded-ga-pill border border-ga-line-strong bg-ga-card px-4 text-ga-body font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
             data-testid="review-open"
           >
             {review.state === 'loading' ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <AudioLines size={16} aria-hidden />}
@@ -178,7 +178,7 @@ export function OralResult({ result, blueprint, sessionId, againHref, returnHref
         {review.state === 'open' && <ReviewPanel lines={review.lines} sheet={sheet} titles={titles} />}
       </section>
 
-      <details className="group rounded-ga-touch border border-ga-line bg-ga-card" data-testid="result-details">
+      <details className="group rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm" data-testid="result-details">
         <summary className="ga-ui flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-ga-body font-semibold text-ga-ink">
           <ChevronRight size={16} className="transition-transform duration-150 group-open:rotate-90" aria-hidden /> {t('details')}
         </summary>
@@ -190,14 +190,14 @@ export function OralResult({ result, blueprint, sessionId, againHref, returnHref
       <div className="flex flex-wrap justify-end gap-2">
         <Link
           href={againHref}
-          className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-touch border border-ga-line bg-ga-card px-4 text-ga-body font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+          className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-pill border border-ga-line-strong bg-ga-card px-5 text-ga-body font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
           data-testid="room-again"
         >
           <RotateCcw size={16} aria-hidden /> {t('again')}
         </Link>
         <Link
           href={returnHref}
-          className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-touch bg-ga-ink px-5 text-ga-body font-semibold text-ga-bg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2"
+          className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-pill bg-ga-ink px-6 text-ga-body font-semibold text-ga-bg shadow-ga-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2"
           data-testid="room-back"
         >
           {backIsToday ? t('backToday') : t('back')} <ArrowRight size={16} aria-hidden />
@@ -209,7 +209,7 @@ export function OralResult({ result, blueprint, sessionId, againHref, returnHref
 
 function ScoreRow({ icon: Icon, title, sub, points, max, testId }: { icon: LucideIcon; title: ReactNode; sub: string | null; points: number; max: number; testId: string }) {
   return (
-    <li className="grid min-h-16 grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-x-3.5 border-b border-ga-line px-1 py-2.5" data-testid={testId}>
+    <li className="grid min-h-16 grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-x-3.5 border-b border-ga-line px-1 py-2.5 last:border-b-0" data-testid={testId}>
       <GaGlyph icon={Icon} tone="plain" />
       <span className="ga-ui min-w-0">
         <b className="block text-ga-body font-semibold text-ga-ink">{title}</b>
@@ -228,7 +228,7 @@ function ReviewPanel({ lines, sheet, titles }: { lines: RoomLine[]; sheet: ExamR
   const errors = sheet.errors ?? []
   const teile = Array.from(new Set(errors.map((e) => e.teilNo))).sort((a, b) => a - b)
   return (
-    <div className="flex flex-col gap-5 rounded-ga-touch border border-ga-line bg-ga-card p-4" data-testid="review-panel">
+    <div className="flex flex-col gap-5 rounded-ga-md border border-ga-line bg-ga-card p-4 shadow-ga-sm" data-testid="review-panel">
       {lines.length === 0 ? (
         <p className="ga-ui text-ga-body text-ga-muted">{t('reviewEmpty')}</p>
       ) : (
@@ -240,18 +240,18 @@ function ReviewPanel({ lines, sheet, titles }: { lines: RoomLine[]; sheet: ExamR
           {teile.map((n) => (
             <div key={n} className="mb-3">
               <p className="ga-ui text-ga-small font-semibold text-ga-muted">Teil {n}</p>
-              <ul className="mt-1 flex flex-col gap-1">
+              <ul className="mt-1 flex flex-col gap-1.5">
                 {errors
                   .filter((e) => e.teilNo === n)
                   .map((e, i) => (
-                    <li key={i} className="ga-ui text-ga-small">
-                      <span lang="de" className="text-ga-red line-through">
+                    <li key={i} className="ga-ui text-ga-small leading-relaxed">
+                      <span lang="de" className="ga-fix-wrong">
                         {e.original}
                       </span>
                       <span className="mx-1.5 text-ga-muted" aria-hidden>
                         →
                       </span>
-                      <span lang="de" className="font-semibold text-ga-green">
+                      <span lang="de" className="ga-fix-right font-semibold">
                         {e.correction}
                       </span>
                       <span className="ml-1.5 text-ga-caption text-ga-muted">{getErrorSnippet(e.code, locale).title}</span>

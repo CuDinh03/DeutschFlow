@@ -106,7 +106,7 @@ export function ReadingPassage({
   const last = React.useMemo(() => (layer ? lastPieces(layer.pack, layer.blockOrder) : undefined), [layer])
 
   return (
-    <article className="mb-6 rounded-ga border border-ga-line bg-ga-surface p-3 sm:p-4 lg:p-6">
+    <article className="mb-6 rounded-ga-md border border-ga-line bg-ga-card p-4 shadow-ga-sm sm:p-5 lg:p-6">
       {teil.title_de && <h3 className="ga-ui mb-2 text-ga-h3 text-ga-ink">{teil.title_de}</h3>}
       {teil.vorspann_de && (
         <p className="ga-ui mb-4 break-words text-ga-body font-semibold text-ga-ink">{teil.vorspann_de}</p>

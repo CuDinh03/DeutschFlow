@@ -58,13 +58,13 @@ export function WeekPlan({ days, labelOf, onSwap }: Props) {
         const label = labelOf(d)
         const done = d.status === 'DONE'
         const cls = cn(
-          'ga-ui flex min-h-[76px] w-full min-w-0 flex-col gap-1.5 rounded-ga border px-2 py-2.5 text-left text-ga-caption transition-[border-color,background-color,transform,opacity] duration-150',
-          done && 'border-transparent bg-ga-side-active',
-          !done && !d.movable && 'border-ga-line',
-          d.movable && 'cursor-grab border-ga-line bg-ga-card hover:border-ga-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
-          d.status === 'TODAY' && 'border-[1.5px] border-ga-ink',
+          'ga-ui flex min-h-[82px] w-full min-w-0 flex-col gap-1.5 rounded-ga-sm border px-2.5 py-2.5 text-left text-ga-caption transition-[border-color,background-color,box-shadow,transform,opacity] duration-150',
+          done && 'border-transparent bg-ga-surface-2',
+          !done && !d.movable && 'border-ga-line bg-ga-card/60',
+          d.movable && 'cursor-grab border-ga-line bg-ga-card shadow-ga-sm hover:-translate-y-0.5 hover:border-ga-line-strong hover:shadow-ga-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
+          d.status === 'TODAY' && 'border-[1.5px] border-ga-ink bg-ga-yellow-soft/60',
           d.status === 'MISSED' && 'border-dashed',
-          picked === d.date && '-translate-y-0.5 border-[1.5px] border-ga-yellow bg-ga-yellow-soft',
+          picked === d.date && '-translate-y-0.5 border-[1.5px] border-ga-yellow bg-ga-yellow-soft shadow-ga-md',
           over === d.date && 'border-[1.5px] border-dashed border-ga-ink',
           dragFrom === d.date && 'opacity-40',
           flash.includes(d.date) && 'ga-day-flash',

@@ -54,28 +54,29 @@ export function StrategyDrawer({ open, onOpenChange, provider, level, section, t
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="ga-scope ga-fade-in fixed inset-0 z-[100] bg-ga-overlay" />
+        <Dialog.Overlay data-role="student" className="ga-scope md-backdrop ga-fade-in fixed inset-0 z-[100]" />
         <Dialog.Content
-          className="ga-scope fixed inset-y-0 right-0 z-[101] flex w-full max-w-[420px] flex-col bg-ga-card shadow-ga-drawer pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] ga-drawer-in"
+          data-role="student"
+          className="ga-scope fixed inset-y-0 right-0 z-[101] flex w-full max-w-[420px] flex-col bg-ga-card shadow-ga-lg pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] ga-drawer-in sm:rounded-l-ga-lg sm:border-l sm:border-ga-line"
         >
-          <div className="flex items-center gap-3 border-b border-ga-line px-4 py-3.5">
-            <GaGlyph icon={Lightbulb} tone="yellow" />
+          <div className="flex items-center gap-3 border-b border-ga-line px-5 py-4">
+            <GaGlyph icon={Lightbulb} tone="yellow" className="rounded-ga-sm" />
             <div className="min-w-0 flex-1">
               <Dialog.Title className="font-ga-display text-ga-h3 text-ga-ink">{t('drawerTitle')}</Dialog.Title>
               <Dialog.Description className="ga-ui truncate text-ga-small text-ga-muted">{title}</Dialog.Description>
             </div>
             {strategy?.status === 'DRAFT' && (
-              <span className="ga-ui shrink-0 border border-ga-yellow bg-ga-yellow-soft px-1.5 py-0.5 text-ga-caption text-ga-ink">{t('draft')}</span>
+              <span className="ga-ui shrink-0 rounded-ga-pill border border-ga-yellow bg-ga-yellow-soft px-2 py-0.5 text-ga-caption font-semibold text-ga-ink">{t('draft')}</span>
             )}
             <Dialog.Close
               aria-label={t('close')}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ga-line text-ga-muted hover:bg-ga-side-active hover:text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ga-line text-ga-muted transition-colors hover:bg-ga-surface-2 hover:text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
             >
               <X size={17} aria-hidden />
             </Dialog.Close>
           </div>
 
-          <div className="ga-autoscroll min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-5">
+          <div className="ga-autoscroll min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5">
             {c?.format && <p className="ga-ui text-ga-small text-ga-muted">{c.format}</p>}
             {steps.length > 0 && (
               <section>
@@ -95,8 +96,8 @@ export function StrategyDrawer({ open, onOpenChange, provider, level, section, t
                 <h3 className={h3}><TriangleAlert size={15} aria-hidden />{t('traps')}</h3>
                 <ul className="ga-ui space-y-2">
                   {c.traps.map((s) => (
-                    <li key={s} className="flex gap-2.5 rounded-ga-touch bg-ga-yellow-soft px-3 py-2.5 text-ga-body text-ga-ink">
-                      <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
+                    <li key={s} className="flex gap-2.5 rounded-ga-sm border border-ga-yellow/40 bg-ga-yellow-soft px-3.5 py-3 text-ga-body text-ga-ink">
+                      <TriangleAlert size={16} className="mt-0.5 shrink-0 text-ga-warning" aria-hidden />
                       <span className="min-w-0">{s}</span>
                     </li>
                   ))}

@@ -27,19 +27,19 @@ export function SkillBars({ skills, teilHref, oralHref }: Props) {
     section === 'SPRECHEN' ? `Sprechen T${teil}` : `${t(`short.${section}`)} T${teil}`
 
   return (
-    <div className="border-t border-ga-line">
+    <div className="overflow-hidden rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm">
       {skills.map((s) => {
         const expanded = open === s.id
         const panelId = `skill-${s.id}`
         const weakHref = s.id === 'SPRECHEN' ? oralHref : s.weakest ? teilHref(s.weakest.key) : null
         return (
-          <div key={s.id} className="border-b border-ga-line">
+          <div key={s.id} className="border-b border-ga-line last:border-b-0">
             <button
               type="button"
               aria-expanded={expanded}
               aria-controls={panelId}
               onClick={() => setOpen(expanded ? null : s.id)}
-              className="group ga-ui grid min-h-16 w-full grid-cols-[36px_minmax(0,1fr)_84px_18px] items-center gap-x-3.5 gap-y-2 px-1 py-3 text-left transition-colors duration-150 hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ga-focus sm:grid-cols-[36px_120px_minmax(0,1fr)_96px_18px]"
+              className="group ga-ui grid min-h-16 w-full grid-cols-[36px_minmax(0,1fr)_84px_18px] items-center gap-x-3.5 gap-y-2 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-ga-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ga-focus sm:grid-cols-[36px_128px_minmax(0,1fr)_96px_18px] sm:px-5"
             >
               <Glyph icon={SECTION_ICON[s.id]} />
               <span lang="de" className="font-ga-display text-ga-h3 text-ga-ink">{t(`skill.${s.id}`)}</span>
@@ -53,7 +53,7 @@ export function SkillBars({ skills, teilHref, oralHref }: Props) {
             <div
               id={panelId}
               hidden={!expanded}
-              className={cn('ga-ui gap-4 px-1 pb-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:pl-[52px]', expanded ? 'grid' : 'hidden')}
+              className={cn('ga-ui gap-4 bg-ga-surface-2/50 px-4 pb-4 pt-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:pl-[68px] sm:pr-5', expanded ? 'grid' : 'hidden')}
             >
               {s.teile.length > 0 ? (
                 <ul className="space-y-2.5">
@@ -73,7 +73,7 @@ export function SkillBars({ skills, teilHref, oralHref }: Props) {
               {weakHref && (
                 <Link
                   href={weakHref}
-                  className="inline-flex min-h-10 items-center gap-1.5 self-start rounded-ga-touch border-[1.5px] border-ga-line-strong bg-ga-card px-3.5 text-ga-small font-semibold text-ga-ink transition-colors hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+                  className="inline-flex min-h-10 items-center gap-1.5 self-start rounded-ga-pill border-[1.5px] border-ga-line-strong bg-ga-card px-4 text-ga-small font-semibold text-ga-ink shadow-ga-sm transition-[background-color,transform] duration-150 hover:bg-ga-surface-2 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
                 >
                   {s.id === 'SPRECHEN' ? <Mic size={15} aria-hidden /> : <Play size={15} aria-hidden />}
                   {s.id === 'SPRECHEN'
