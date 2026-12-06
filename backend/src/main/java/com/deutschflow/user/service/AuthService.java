@@ -77,6 +77,12 @@ public class AuthService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private org.springframework.context.ApplicationEventPublisher supportSessionEvents;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private TrustedDeviceService trustedDeviceService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.deutschflow.common.security.AccessTokenRevocationService accessTokenRevocationService;
+
     private void revokeSupportSessions(com.deutschflow.common.security.support.SupportSessionRevocationEvent event) {
         if (supportSessionEvents != null) {
             supportSessionEvents.publishEvent(event);
@@ -175,6 +181,11 @@ public class AuthService {
      */
     @Transactional
     public LoginResult login(LoginRequest request) {
+        return login(request, null);
+    }
+
+    @Transactional
+    public LoginResult login(LoginRequest request, SessionContext sessionCtx) {
         // Trim the submitted email; the actual match is case-insensitive (UserDetailsServiceConfig +
         // findByEmailIgnoreCase). Without this, a stray space or a single capital letter made login
         // fail as "wrong password" even when the password was correct (the lookup just missed the row).
@@ -190,10 +201,6 @@ public class AuthService {
                 .orElseThrow(() -> new BadRequestException("Email hoặc mật khẩu không đúng."));
 
         // Q1 (quyết định owner 28/08): trial 7 ngày chỉ dành cho tài khoản VỪA ĐĂNG KÝ.
-        // Trước đây bất kỳ STUDENT nào chưa có dòng subscription nào cũng được cấp trial
-        // PRO ngay lúc đăng nhập — nghĩa là một tài khoản tạo từ năm ngoái, hoặc tài khoản
-        // do trung tâm/admin tạo hộ, đăng nhập lần đầu vào hôm nay là nhận trọn 7 ngày PRO.
-        // Đó là phát quyền lợi không ai chủ ý, và nó làm hỏng luôn phép đo cohort trial.
         if (user.getRole() == User.Role.STUDENT && isFreshSelfSignup(user)) {
             Integer subCount = jdbcTemplate.queryForObject(
                     "SELECT COUNT(*) FROM user_subscriptions WHERE user_id = ?",
@@ -205,13 +212,11 @@ public class AuthService {
                             user.getId(), start, start.plus(Duration.ofDays(7)));
                 } catch (Exception e) {
                     log.warn("Failed to provision trial subscription for user {}: {}", user.getId(), e.getMessage());
-                    // User can still login — subscription creation can fail without blocking auth
                 }
             }
         }
 
         if (requiresMfa(user)) {
-            // Thiếu khoá mã hoá thì báo NGAY ở bước mật khẩu (503) thay vì để admin đi tiếp vào ngõ cụt.
             if (mfaKeyMaterial == null || !mfaKeyMaterial.isConfigured()) {
                 throw MfaException.notConfigured();
             }
@@ -221,8 +226,46 @@ public class AuthService {
                     new MfaChallengeResponse(true, mfaToken, enrolled, MfaService.emailHint(user.getEmail())));
         }
 
-        refreshTokenRepository.revokeAllByUserId(user.getId());
-        return new LoginResult.Session(buildAuthResponse(user));
+        if (sessionCtx != null && trustedDeviceService != null) {
+            var decision = trustedDeviceService.evaluateOrChallenge(user, sessionCtx);
+            if (decision instanceof TrustedDeviceService.Decision.ChallengeRequired ch) {
+                return new LoginResult.DeviceChallenge(ch.challenge());
+            }
+        }
+
+        if (sessionCtx == null) {
+            refreshTokenRepository.revokeAllByUserId(user.getId());
+            return new LoginResult.Session(buildAuthResponse(user));
+        }
+
+        supersedeSlotSessions(user.getId(), sessionCtx.slot(), RefreshToken.REASON_SUPERSEDED);
+        return new LoginResult.Session(buildAuthResponse(user, null, null, true, MfaState.NONE,
+                sessionCtx.deviceId(), sessionCtx.slot()));
+    }
+
+    /** Hoàn tất đăng nhập sau khi học viên/giáo viên xác minh mã OTP 6 số cho thiết bị thứ 4+ trong 30 ngày. */
+    @Transactional
+    public AuthResponse completeDeviceOtpLogin(TrustedDeviceService.VerifiedDevice verified) {
+        User user = verified.user();
+        if (!user.isActive()) {
+            throw new BadRequestException("Tài khoản đã bị khóa.");
+        }
+        String slot = verified.slot() != null ? verified.slot() : RefreshToken.SLOT_WEB;
+        supersedeSlotSessions(user.getId(), slot, RefreshToken.REASON_SUPERSEDED);
+        return buildAuthResponse(user, null, null, true, MfaState.NONE, verified.deviceId(), slot);
+    }
+
+    private void supersedeSlotSessions(Long userId, String slot, String reason) {
+        String resolvedSlot = (slot == null || slot.isBlank()) ? RefreshToken.SLOT_WEB : slot;
+        List<RefreshToken> activeInSlot = refreshTokenRepository.findActiveByUserIdAndSlot(userId, resolvedSlot);
+        if (accessTokenRevocationService != null && activeInSlot != null) {
+            for (RefreshToken rt : activeInSlot) {
+                if (rt.getLastAccessJti() != null && !rt.getLastAccessJti().isBlank()) {
+                    accessTokenRevocationService.revokeJti(rt.getLastAccessJti());
+                }
+            }
+        }
+        refreshTokenRepository.revokeActiveByUserIdAndSlot(userId, resolvedSlot, reason);
     }
 
     /**
@@ -256,12 +299,24 @@ public class AuthService {
         var stored = refreshTokenRepository.findByToken(token)
                 .orElseThrow(() -> new BadRequestException("Invalid refresh token"));
 
-        // 🚨 Token đã revoke mà vẫn bị trình ra = dấu hiệu theft (kẻ trộm & nạn nhân cùng giữ chuỗi token).
-        // Revoke toàn bộ session để buộc đăng nhập lại trên mọi thiết bị.
+        // Phân biệt rõ:
+        // 1) SUPERSEDED / LOGOUT: phiên cũ bị thay thế bởi lần đăng nhập mới trên cùng khe hoặc đã đăng xuất —
+        //    chỉ từ chối riêng thiết bị cũ này (KHÔNG xoá văng phiên mới trên thiết bị vừa đăng nhập và KHÔNG đụng khe kia!).
+        // 2) ROTATED / SECURITY / null (legacy): refresh token đã xoay vòng mà vẫn bị trình lại = dấu hiệu đánh cắp thật →
+        //    thu hồi toàn bộ phiên để bảo vệ tài khoản.
         if (stored.isRevoked()) {
+            String reason = stored.getRevokeReason();
+            if (RefreshToken.REASON_SUPERSEDED.equals(reason) || RefreshToken.REASON_LOGOUT.equals(reason)) {
+                log.info("[AuthService] Từ chối refresh của phiên cũ đã {} cho userId={} slot={}",
+                        reason, stored.getUser().getId(), stored.getSlot());
+                throw new BadRequestException(
+                        "Tài khoản của bạn đã đăng nhập trên một thiết bị khác. Vui lòng đăng nhập lại nếu đây là bạn.",
+                        "SESSION_SUPERSEDED");
+            }
             refreshTokenRepository.revokeAllByUserId(stored.getUser().getId());
-            // Theft signal: kill the device push token too so the compromised session cannot keep
-            // receiving this account's notifications (the legit device re-registers on next login).
+            if (accessTokenRevocationService != null && stored.getUser().getEmail() != null) {
+                accessTokenRevocationService.revokeAllIssuedBefore(stored.getUser().getEmail(), Instant.now());
+            }
             userRepository.clearPushToken(stored.getUser().getId());
             log.warn("[AuthService] Refresh token reuse detected for userId={} — all sessions revoked",
                      stored.getUser().getId());
@@ -294,20 +349,29 @@ public class AuthService {
         }
 
         stored.setRevoked(true);
+        stored.setRevokeReason(RefreshToken.REASON_ROTATED);
         refreshTokenRepository.save(stored);
 
-        return buildAuthResponse(user, MfaState.verifiedAt(mfaVerifiedAt));
+        return buildAuthResponse(user, null, null, true, MfaState.verifiedAt(mfaVerifiedAt),
+                stored.getDeviceId(), stored.getSlot());
     }
 
     @Transactional
     public void logout(Long userId) {
         refreshTokenRepository.revokeAllByUserId(userId);
-        // Admin đăng xuất ⇒ phiên hỗ trợ (xem như người dùng) admin đó đang mở cũng đóng theo.
         revokeSupportSessions(com.deutschflow.common.security.support.SupportSessionRevocationEvent.forAdmin(userId, com.deutschflow.admin.support.SupportSessionService.END_ADMIN_LOGOUT));
-        // Logout revokes EVERY session for this account, so its device push token must go too —
-        // otherwise the phone keeps receiving this account's notifications after logout (worst
-        // case: shown to whoever logs in next on that device).
         userRepository.clearPushToken(userId);
+    }
+
+    /** Đăng xuất theo khe thiết bị (Web chỉ đóng khe Web, Mobile chỉ đóng khe Mobile + gỡ push token). */
+    @Transactional
+    public void logoutSlot(Long userId, String slot) {
+        String resolvedSlot = (slot == null || slot.isBlank()) ? RefreshToken.SLOT_WEB : slot;
+        supersedeSlotSessions(userId, resolvedSlot, RefreshToken.REASON_LOGOUT);
+        revokeSupportSessions(com.deutschflow.common.security.support.SupportSessionRevocationEvent.forAdmin(userId, com.deutschflow.admin.support.SupportSessionService.END_ADMIN_LOGOUT));
+        if (RefreshToken.SLOT_MOBILE.equals(resolvedSlot)) {
+            userRepository.clearPushToken(userId);
+        }
     }
 
     @Transactional
@@ -337,10 +401,20 @@ public class AuthService {
 
     @Transactional
     public AuthResponse updateLocale(User user, String locale) {
+        return updateLocale(user, locale, null);
+    }
+
+    @Transactional
+    public AuthResponse updateLocale(User user, String locale, SessionContext sessionCtx) {
         User.Locale loc = User.Locale.valueOf(locale.trim().toLowerCase());
         user.setLocale(loc);
         userRepository.save(user);
-        // Giữ dấu 2FA của phiên đang gọi: cặp token mới của admin vẫn phải mang mfa_at gốc.
+        // Thay thế đúng khe hiện tại trước khi cấp cặp token mới để không cho phép nhân bản nhiều refresh_token.
+        if (sessionCtx != null) {
+            supersedeSlotSessions(user.getId(), sessionCtx.slot(), RefreshToken.REASON_ROTATED);
+            return buildAuthResponse(user, null, null, true, MfaState.fromCurrentRequest(),
+                    sessionCtx.deviceId(), sessionCtx.slot());
+        }
         return buildAuthResponse(user, MfaState.fromCurrentRequest());
     }
 
@@ -399,12 +473,21 @@ public class AuthService {
      * {@code jwt.access-token-expiry-ms}) vì JWT không thu hồi được — đúng giới hạn mà
      * {@link #changePassword} đã có. Giao diện phải nói rõ mốc này, đừng hứa "ngắt ngay lập tức".
      */
+    private void revokeActiveAccessJtisForAllSlots(Long userId) {
+        if (accessTokenRevocationService == null) return;
+        List<RefreshToken> active = refreshTokenRepository.findActiveByUserId(userId);
+        if (active == null) return;
+        for (RefreshToken rt : active) {
+            if (rt.getLastAccessJti() != null && !rt.getLastAccessJti().isBlank()) {
+                accessTokenRevocationService.revokeJti(rt.getLastAccessJti());
+            }
+        }
+    }
+
     @Transactional
     public AuthResponse revokeOtherSessions(User user) {
+        revokeActiveAccessJtisForAllSlots(user.getId());
         refreshTokenRepository.revokeAllByUserId(user.getId());
-        // KHÔNG đụng push_token: nó trỏ tới MỘT thiết bị (thiết bị đăng nhập gần nhất) chứ không
-        // phải phiên của người gọi — xoá ở đây sẽ tắt thông báo của chính thiết bị đang dùng.
-        // Dấu 2FA lấy từ access token đang gọi (mfa_at gốc) — admin không mất 2FA, cũng không được "làm mới" nó.
         return buildAuthResponse(user, MfaState.fromCurrentRequest());
     }
 
@@ -418,6 +501,7 @@ public class AuthService {
         }
         user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
         userRepository.save(user);
+        revokeActiveAccessJtisForAllSlots(user.getId());
         // Revoke tất cả refresh tokens để buộc đăng nhập lại
         refreshTokenRepository.revokeAllByUserId(user.getId());
         // …and drop the device push token so no already-logged-out session keeps getting this
@@ -457,6 +541,11 @@ public class AuthService {
      */
     private AuthResponse buildAuthResponse(User user, String learningTargetLevel, String industry, boolean attachTokens,
                                            MfaState mfa) {
+        return buildAuthResponse(user, learningTargetLevel, industry, attachTokens, mfa, null, null);
+    }
+
+    private AuthResponse buildAuthResponse(User user, String learningTargetLevel, String industry, boolean attachTokens,
+                                           MfaState mfa, String deviceId, String slot) {
         // Org context: orgId từ principal (fast-path), orgRole từ membership ACTIVE.
         // Non-org user → cả hai null ⇒ token & response y như B2C cũ.
         Long orgId = user.getOrgId();
@@ -468,27 +557,31 @@ public class AuthService {
                     .orElse(null);
         }
         if (attachTokens) {
-            // CHỐT DUY NHẤT (2FA ADMIN, 09/11/2026): mọi đường cấp token đi qua đây. ADMIN phải qua 2FA mà phiên
-            // này không mang mốc 2FA → KHÔNG BAO GIỜ phát token, dù người gọi là ai.
             MfaState state = mfa == null ? MfaState.NONE : mfa;
             if (requiresMfa(user)) {
                 if (!state.verified()) {
                     log.warn("[AuthService] Chặn cấp token cho ADMIN userId={} chưa qua 2FA", user.getId());
                     throw MfaException.required();
                 }
-                // Trần tuổi của MỘT lần qua 2FA áp ở chốt này cho MỌI đường cấp token (refresh, đổi ngôn ngữ,
-                // đăng xuất phiên khác…), không chỉ ở refresh(): các đường đó chép mfa_at của access token đang
-                // gọi, nên nếu không kiểm ở đây thì gọi lặp lại sẽ kéo dài một lần qua 2FA quá max-session-hours.
                 if (isMfaStale(state.verifiedAt())) {
                     log.info("[AuthService] Chặn cấp token cho ADMIN userId={}: lần qua 2FA đã quá {} giờ",
                             user.getId(), adminMfaPolicy.maxSessionAge().toHours());
                     throw MfaException.required();
                 }
             }
-            String accessToken = state.verified()
-                    ? jwtService.generateAccessToken(user, orgId, orgRole, state.verifiedAt())
-                    : jwtService.generateAccessToken(user, orgId, orgRole);
-            String refreshToken = createRefreshToken(user, state.verifiedAt());
+            String accessJti = UUID.randomUUID().toString();
+            String accessToken;
+            if (deviceId != null) {
+                accessToken = jwtService.generateAccessToken(
+                        user, orgId, orgRole, state.verifiedAt(), deviceId, slot, accessJti);
+            } else {
+                // Giữ tương thích chữ ký 3-arg / 4-arg cho các ca kiểm thử đơn vị mock JwtService cũ.
+                accessToken = state.verified()
+                        ? jwtService.generateAccessToken(user, orgId, orgRole, state.verifiedAt())
+                        : jwtService.generateAccessToken(user, orgId, orgRole);
+                accessJti = null;
+            }
+            String refreshToken = createRefreshToken(user, state.verifiedAt(), deviceId, slot, accessJti);
             return new AuthResponse(
                     accessToken,
                     refreshToken,
@@ -542,11 +635,15 @@ public class AuthService {
         return buildAuthResponse(user);
     }
 
-    private String createRefreshToken(User user, Instant mfaVerifiedAt) {
+    private String createRefreshToken(User user, Instant mfaVerifiedAt, String deviceId, String slot, String accessJti) {
         String token = UUID.randomUUID().toString();
+        String resolvedSlot = (slot == null || slot.isBlank()) ? RefreshToken.SLOT_WEB : slot;
         var rt = RefreshToken.builder()
                 .user(user)
                 .token(token)
+                .slot(resolvedSlot)
+                .deviceId(deviceId)
+                .lastAccessJti(accessJti)
                 .expiresAt(LocalDateTime.now().plusSeconds(refreshTokenExpiryMs / 1000))
                 .mfaVerifiedAt(mfaVerifiedAt)
                 .build();

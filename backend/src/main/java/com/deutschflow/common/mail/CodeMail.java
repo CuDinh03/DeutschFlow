@@ -23,7 +23,7 @@ public final class CodeMail {
      * {@code ADMIN_MFA_ENROLL}: mã email ở lần bật xác thực hai lớp đầu tiên của tài khoản quản trị
      * (09/11/2026) — chứng minh người đang đăng ký 2FA giữ hộp thư của tài khoản, không chỉ biết mật khẩu.
      */
-    public enum Purpose { REGISTRATION, PASSWORD_RESET, ADMIN_MFA_ENROLL }
+    public enum Purpose { REGISTRATION, PASSWORD_RESET, ADMIN_MFA_ENROLL, DEVICE_VERIFICATION }
 
     /** Thư thông báo an ninh 2FA (không có mã): đã bật, đã dùng mã khôi phục, sắp hết mã, bị admin đặt lại. */
     public enum SecurityNotice { MFA_ENABLED, RECOVERY_CODE_USED, RECOVERY_CODES_LOW, MFA_RESET_BY_ADMIN }
@@ -48,6 +48,9 @@ public final class CodeMail {
     public static Rendered code(Purpose purpose, String locale, String code, int ttlMinutes) {
         if (purpose == Purpose.ADMIN_MFA_ENROLL) {
             return mfaEnrollCode(locale, code, ttlMinutes);
+        }
+        if (purpose == Purpose.DEVICE_VERIFICATION) {
+            return deviceVerificationCode(locale, code, ttlMinutes);
         }
         boolean reg = purpose == Purpose.REGISTRATION;
         String lang = lang(locale);
@@ -102,6 +105,41 @@ public final class CodeMail {
                 + "<p style=\"margin:0;font-family:" + SANS + ";font-size:13px;line-height:1.5;color:" + MUTED + ";\">"
                 + esc(expiry) + "</p>";
 
+        return new Rendered(subject, text, page(lang, subject, expiry, body, warnTitle, warnBody));
+    }
+
+    private static Rendered deviceVerificationCode(String locale, String code, int ttlMinutes) {
+        String lang = lang(locale);
+        String subject = pick(lang,
+                code + " là mã xác minh thiết bị mới trên myDeutschFlow",
+                code + " is your myDeutschFlow new device verification code",
+                code + " ist dein myDeutschFlow-Code zur Gerätebestätigung");
+        String cap = pick(lang, "Xác minh thiết bị mới", "Verify new device", "Neues Gerät bestätigen");
+        String heading = pick(lang, "Mã xác minh thiết bị", "Device verification code", "Geräte-Bestätigungscode");
+        String intro = pick(lang,
+                "Tài khoản của bạn vừa vượt giới hạn 3 thiết bị tin cậy trong 30 ngày. Nhập mã 6 số dưới đây trên màn hình đăng nhập để xác nhận thiết bị mới này là của bạn.",
+                "Your account has reached the limit of 3 trusted devices within 30 days. Enter the 6-digit code below on the sign-in screen to trust this device.",
+                "Dein Konto hat das Limit von 3 vertrauenswürdigen Geräten in 30 Tagen erreicht. Gib diesen 6-stelligen Code ein, um dieses Gerät zu bestätigen.");
+        String expiry = pick(lang, "Hết hạn sau " + ttlMinutes + " phút · chỉ dùng được một lần",
+                "Expires in " + ttlMinutes + " minutes · single use",
+                "Gültig für " + ttlMinutes + " Minuten · nur einmal verwendbar");
+        String warnTitle = pick(lang, "Không phải bạn đăng nhập?", "Wasn't you signing in?", "Warst du das nicht?");
+        String warnBody = pick(lang,
+                "Ai đó vừa nhập đúng mật khẩu tài khoản của bạn trên một thiết bị lạ. Đừng chia sẻ mã này và hãy đổi mật khẩu ngay.",
+                "Someone just entered your password on an unrecognized device. Never share this code and change your password immediately.",
+                "Jemand hat gerade dein Passwort auf einem fremden Gerät eingegeben. Gib diesen Code niemals weiter und ändere sofort dein Passwort.");
+        String text = cap.toUpperCase(java.util.Locale.ROOT) + "\n\n"
+                + intro + "\n\n"
+                + "    " + code + "\n\n"
+                + expiry + "\n\n"
+                + warnTitle + " " + warnBody + "\n\n"
+                + "-- \n" + footer(lang) + "\n";
+        String body = capHtml(cap)
+                + headingHtml(heading)
+                + paragraphHtml(intro, "0 0 24px")
+                + digitsHtml(code)
+                + "<p style=\"margin:0;font-family:" + SANS + ";font-size:13px;line-height:1.5;color:" + MUTED + ";\">"
+                + esc(expiry) + "</p>";
         return new Rendered(subject, text, page(lang, subject, expiry, body, warnTitle, warnBody));
     }
 

@@ -220,6 +220,20 @@
         "notEnrolled": "Trạng thái xác thực hai lớp đã thay đổi.",
         "failed": "Không xác minh được. Vui lòng thử lại."
       }
+    },
+    "deviceOtp": {
+      "cap": "Xác minh thiết bị mới",
+      "title": "Nhập mã xác minh từ email",
+      "desc": "Tài khoản của bạn đã đạt giới hạn {limit} thiết bị tin cậy trong 30 ngày. Nhập mã 6 số vừa gửi tới {email} để xác nhận thiết bị này là của bạn.",
+      "codeLabel": "Mã 6 chữ số",
+      "submit": "Xác minh thiết bị và vào học",
+      "submitting": "Đang xác minh…",
+      "resend": "Gửi lại mã",
+      "resendIn": "Gửi lại mã sau {seconds}s",
+      "resent": "Đã gửi mã xác minh mới tới {email}.",
+      "backToLogin": "Quay lại đăng nhập",
+      "expired": "Phiên xác minh thiết bị đã hết hạn. Vui lòng đăng nhập lại.",
+      "invalid": "Mã xác minh không đúng hoặc đã hết hạn."
     }
   }
 }

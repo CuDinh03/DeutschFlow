@@ -220,6 +220,20 @@
         "notEnrolled": "The two-factor status of this account has changed.",
         "failed": "Verification failed. Please try again."
       }
+    },
+    "deviceOtp": {
+      "cap": "Verify new device",
+      "title": "Enter the code from your email",
+      "desc": "Your account has reached the limit of {limit} trusted devices within 30 days. Enter the 6-digit code sent to {email} to trust this device.",
+      "codeLabel": "6-digit code",
+      "submit": "Verify device and continue",
+      "submitting": "Verifying…",
+      "resend": "Resend code",
+      "resendIn": "Resend code in {seconds}s",
+      "resent": "A new verification code was sent to {email}.",
+      "backToLogin": "Back to sign in",
+      "expired": "Device verification session expired. Please sign in again.",
+      "invalid": "The verification code is incorrect or has expired."
     }
   }
 }

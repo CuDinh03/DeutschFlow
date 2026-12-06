@@ -8,6 +8,7 @@ import { TriangleAlert, X } from 'lucide-react'
 import api, { problemCode } from '@/lib/api'
 import { setTokens, clearTokens, recordTokenRefresh } from '@/lib/authSession'
 import { isMfaChallenge, MFA_ERROR, type AuthSession, type MfaChallenge } from '@/lib/mfaApi'
+import { isDeviceOtpChallenge, type DeviceOtpChallenge } from '@/lib/deviceOtpApi'
 import { landingAfterLogin } from '@/lib/roleRouting'
 import { safeNext } from '@/lib/safeNext'
 import { useUserStore } from '@/stores/useUserStore'
@@ -16,6 +17,7 @@ import { registerPushNotifications } from '@/hooks/usePushNotifications'
 import { GaCap, GaBtn } from '@/components/ui-v2'
 import { GaAuthShell, GaField, AuthErrorBanner, EMAIL_RE } from '../authShared'
 import { MfaLoginStep } from './MfaLoginStep'
+import { DeviceOtpStep } from './DeviceOtpStep'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Đăng nhập (GaLogin) — Galerie 2.0 reskin of /login. Plumbing reused 1:1 (zero
@@ -103,6 +105,7 @@ export default function V2LoginPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [mfa, setMfa] = useState<MfaChallenge | null>(null)
+  const [deviceChallenge, setDeviceChallenge] = useState<DeviceOtpChallenge | null>(null)
   // ?reason=mfa — lib/api.ts đá về đây khi phiên quản trị thiếu/quá hạn 2FA. Đọc sau mount (không đọc
   // location lúc render: prerender không có window, lệch hydrate).
   const [mfaNotice, setMfaNotice] = useState(false)
@@ -190,6 +193,14 @@ export default function V2LoginPage() {
         trackEvent('login_mfa_required', { enrolled: data.enrolled })
         return
       }
+      if (isDeviceOtpChallenge(data)) {
+        setPassword('')
+        setDeviceChallenge(data)
+        setMfaNotice(false)
+        setLoading(false)
+        trackEvent('login_device_otp_required', { limit: data.trustedDeviceLimit })
+        return
+      }
       await finishLogin(data)
     } catch (err: unknown) {
       const res = (err as { response?: { data?: { detail?: string; errors?: FieldErrors } } })?.response?.data
@@ -213,6 +224,22 @@ export default function V2LoginPage() {
           onSession={finishLogin}
           onRestart={() => {
             setMfa(null)
+            setError('')
+            clearTokens()
+          }}
+        />
+      </GaAuthShell>
+    )
+  }
+
+  if (deviceChallenge) {
+    return (
+      <GaAuthShell>
+        <DeviceOtpStep
+          challenge={deviceChallenge}
+          onSession={finishLogin}
+          onRestart={() => {
+            setDeviceChallenge(null)
             setError('')
             clearTokens()
           }}

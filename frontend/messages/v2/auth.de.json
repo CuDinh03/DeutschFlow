@@ -220,6 +220,20 @@
         "notEnrolled": "Der Zwei-Faktor-Status dieses Kontos hat sich geändert.",
         "failed": "Bestätigung fehlgeschlagen. Bitte versuch es erneut."
       }
+    },
+    "deviceOtp": {
+      "cap": "Neues Gerät bestätigen",
+      "title": "Code aus deiner E-Mail eingeben",
+      "desc": "Dein Konto hat das Limit von {limit} vertrauenswürdigen Geräten in 30 Tagen erreicht. Gib den 6-stelligen Code ein, der an {email} gesendet wurde.",
+      "codeLabel": "6-stelliger Code",
+      "submit": "Gerät bestätigen und weiter",
+      "submitting": "Wird bestätigt …",
+      "resend": "Code erneut senden",
+      "resendIn": "Erneut senden in {seconds}s",
+      "resent": "Ein neuer Bestätigungscode wurde an {email} gesendet.",
+      "backToLogin": "Zurück zur Anmeldung",
+      "expired": "Die Bestätigungssitzung ist abgelaufen. Bitte melde dich erneut an.",
+      "invalid": "Der Bestätigungscode ist falsch oder abgelaufen."
     }
   }
 }

@@ -99,6 +99,9 @@ public class AuthController {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.deutschflow.common.security.AccessTokenRevocationService accessTokenRevocationService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.deutschflow.user.service.TrustedDeviceService trustedDeviceService;
+
     // ─── Public endpoints ──────────────────────────────────────────────────────
 
     /**
@@ -249,15 +252,64 @@ public class AuthController {
                     "Too many login attempts. Please try again later.",
                     authRateLimiterService.retryAfterSeconds());
         }
-        LoginResult result = withAuthBulkhead(() -> authService.login(request));
+        com.deutschflow.user.service.SessionContext sessionCtx =
+                com.deutschflow.user.service.SessionContext.fromRequest(httpRequest, ip);
+        applyDeviceIdCookieIfWeb(sessionCtx, httpRequest, httpResponse);
+        LoginResult result = withAuthBulkhead(() -> authService.login(request, sessionCtx));
         if (result instanceof LoginResult.MfaChallenge challenge) {
             return ResponseEntity.ok(challenge.challenge());
         }
+        if (result instanceof LoginResult.DeviceChallenge deviceChallenge) {
+            return ResponseEntity.ok(deviceChallenge.challenge());
+        }
         AuthResponse authResp = ((LoginResult.Session) result).response();
         applySessionCookies(authResp, httpRequest, httpResponse);
-        // Native mobile clients (Capacitor) cannot use HttpOnly cookies cross-origin.
+        // Native mobile clients cannot use HttpOnly cookies cross-origin.
         // They send X-Platform header and receive the refresh token in the body instead.
         return ResponseEntity.ok(isMobileRequest(httpRequest) ? authResp : stripRefreshToken(authResp));
+    }
+
+    // ─── Xác minh OTP thiết bị mới khi vượt trần 3 thiết bị tin cậy / 30 ngày ──────────────────────────
+
+    public record DeviceVerifyRequest(
+            @jakarta.validation.constraints.NotBlank String challengeToken,
+            @jakarta.validation.constraints.NotBlank
+            @jakarta.validation.constraints.Pattern(regexp = "^\\s*\\d{6}\\s*$", message = "Mã gồm 6 chữ số.")
+            String code
+    ) {}
+
+    public record DeviceResendRequest(
+            @jakarta.validation.constraints.NotBlank String challengeToken
+    ) {}
+
+    @PostMapping("/device/verify")
+    public AuthResponse verifyDeviceOtp(@Valid @RequestBody DeviceVerifyRequest request,
+                                        HttpServletRequest httpRequest,
+                                        HttpServletResponse httpResponse) {
+        String ip = guardMfaIp(httpRequest);
+        if (trustedDeviceService == null) {
+            throw new BadRequestException("Chức năng xác minh thiết bị chưa sẵn sàng.");
+        }
+        com.deutschflow.user.service.SessionContext ctx =
+                com.deutschflow.user.service.SessionContext.fromRequest(httpRequest, ip);
+        var verified = trustedDeviceService.verifyOtpAndTrustDevice(
+                request.challengeToken(), request.code(), ctx.deviceLabel(), ip);
+        AuthResponse authResp = authService.completeDeviceOtpLogin(verified);
+        applyDeviceIdCookieIfWeb(
+                new com.deutschflow.user.service.SessionContext(verified.slot(), verified.deviceId(), ctx.deviceLabel(), ip, true, true),
+                httpRequest, httpResponse);
+        applySessionCookies(authResp, httpRequest, httpResponse);
+        return isMobileRequest(httpRequest) ? authResp : stripRefreshToken(authResp);
+    }
+
+    @PostMapping("/device/resend")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void resendDeviceOtp(@Valid @RequestBody DeviceResendRequest request,
+                                HttpServletRequest httpRequest) {
+        guardMfaIp(httpRequest);
+        if (trustedDeviceService != null) {
+            trustedDeviceService.resendOtp(request.challengeToken());
+        }
     }
 
     // ─── Xác thực hai lớp cho ADMIN (công khai — xác thực bằng mfaToken trong body) ───────────────────
@@ -378,7 +430,7 @@ public class AuthController {
 
     // ─── Authenticated endpoints ───────────────────────────────────────────────
 
-    /** 204 No Content — đăng xuất, thu hồi ngay jti của access token hiện hành, revoke refresh tokens, xóa cookie. */
+    /** 204 No Content — đăng xuất đúng khe hiện tại (Web không đá Mobile và ngược lại), thu hồi ngay jti và xóa cookie. */
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@AuthenticationPrincipal User user,
@@ -390,8 +442,13 @@ public class AuthController {
                 accessTokenRevocationService.revokeJti(claims.getId());
             }
         }
-        authService.logout(user.getId());
-        clearSessionCookies(httpRequest, httpResponse);
+        String slot = isMobileRequest(httpRequest)
+                ? com.deutschflow.user.entity.RefreshToken.SLOT_MOBILE
+                : com.deutschflow.user.entity.RefreshToken.SLOT_WEB;
+        authService.logoutSlot(user.getId(), slot);
+        if (!isMobileRequest(httpRequest)) {
+            clearSessionCookies(httpRequest, httpResponse);
+        }
     }
 
     /** 200 OK — thông tin user hiện tại (kèm tự gia hạn thẻ df_owner_capture cho trình duyệt của ADMIN). */
@@ -409,8 +466,14 @@ public class AuthController {
     /** 200 OK — cập nhật ngôn ngữ giao diện (vi | en | de). */
     @PatchMapping("/me/locale")
     public AuthResponse patchLocale(@AuthenticationPrincipal User user,
-                                    @Valid @RequestBody UpdateLocaleRequest request) {
-        return authService.updateLocale(user, request.locale());
+                                    @Valid @RequestBody UpdateLocaleRequest request,
+                                    HttpServletRequest httpRequest,
+                                    HttpServletResponse httpResponse) {
+        com.deutschflow.user.service.SessionContext ctx =
+                com.deutschflow.user.service.SessionContext.fromRequest(httpRequest, resolveClientIp(httpRequest));
+        AuthResponse resp = authService.updateLocale(user, request.locale(), ctx);
+        applySessionCookies(resp, httpRequest, httpResponse);
+        return isMobileRequest(httpRequest) ? resp : stripRefreshToken(resp);
     }
 
     // ─── Password reset (unauthenticated) ─────────────────────────────────────
@@ -634,6 +697,18 @@ public class AuthController {
         if ("ADMIN".equalsIgnoreCase(authResp.role())) {
             maybeSetOwnerCaptureCookie(authResp.email(), authResp.userId(), request, response);
         }
+    }
+
+    private void applyDeviceIdCookieIfWeb(com.deutschflow.user.service.SessionContext ctx,
+                                          HttpServletRequest request,
+                                          HttpServletResponse response) {
+        if (ctx == null || isMobileRequest(request) || ctx.deviceId() == null || response == null) return;
+        String domain = resolveSharedCookieDomain(request);
+        boolean secure = isSecureRequest(request, domain);
+        // Cookie định danh thiết bị tin cậy 400 ngày (HttpOnly để JS không xoá/giả mạo; giữ qua /logout để đăng nhập lại không tốn thêm slot thiết bị).
+        response.addHeader(HttpHeaders.SET_COOKIE,
+                buildWebCookie(com.deutschflow.user.service.SessionContext.DEVICE_ID_COOKIE,
+                        ctx.deviceId(), true, secure, domain, Duration.ofDays(400)).toString());
     }
 
     private void maybeSetOwnerCaptureCookie(String email, Long userId,

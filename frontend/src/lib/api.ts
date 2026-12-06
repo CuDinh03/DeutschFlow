@@ -40,10 +40,17 @@ export function isMfaRequired(e: unknown): boolean {
 
 /** Mã 403 của phiên hỗ trợ chỉ-đọc (admin xem như người dùng) — thao tác bị chặn, KHÔNG phải mất phiên. */
 export const SUPPORT_SESSION_READ_ONLY = 'SUPPORT_SESSION_READ_ONLY'
+export const CONCURRENT_STUDY_ACTIVE = 'CONCURRENT_STUDY_ACTIVE'
+export const SESSION_SUPERSEDED = 'SESSION_SUPERSEDED'
 
 /** 403 vì phiên hỗ trợ chỉ đọc — hiện toast, không coi là lỗi xác thực. */
 export function isSupportReadOnly(e: unknown): boolean {
   return httpStatus(e) === 403 && problemCode(e) === SUPPORT_SESSION_READ_ONLY
+}
+
+/** 409 vì tài khoản đang làm bài/gọi AI trên một thiết bị khác — hiện toast thông báo rõ ràng. */
+export function isConcurrentStudyActive(e: unknown): boolean {
+  return httpStatus(e) === 409 && problemCode(e) === CONCURRENT_STUDY_ACTIVE
 }
 
 /** Toast "chế độ hỗ trợ chỉ đọc" — gộp một toast (id cố định) dù nhiều request bị chặn cùng lúc. */
@@ -360,7 +367,11 @@ export async function refreshAccessToken(): Promise<string | null> {
       forceMfaRelogin()
       return null
     }
-    notifyAuthRecovery()
+    if (problemCode(refreshError) === SESSION_SUPERSEDED) {
+      notifyAuthRecovery(apiMessage(refreshError))
+    } else {
+      notifyAuthRecovery()
+    }
     if (refreshStatus === 400 || refreshStatus === 401 || refreshStatus === 403) {
       clearTokens()
       return null
@@ -393,6 +404,10 @@ api.interceptors.response.use(
     const original = error.config
     if (isSupportReadOnly(error)) {
       notifySupportReadOnly()
+      return Promise.reject(error)
+    }
+    if (isConcurrentStudyActive(error)) {
+      toast.error(apiMessage(error), { id: 'concurrent-study-active' })
       return Promise.reject(error)
     }
     if (isSupportMode() && error.response?.status === 401) {
