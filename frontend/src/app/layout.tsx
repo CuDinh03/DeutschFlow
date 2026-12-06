@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { headers } from 'next/headers'
 import { Inter, Newsreader, Be_Vietnam_Pro } from 'next/font/google'
 import { toJsonLd, websiteStructuredData } from '@/lib/homeStructuredData'
 import { NextIntlClientProvider } from 'next-intl'
@@ -12,6 +13,8 @@ import { NativeAuthProvider } from '@/providers/NativeAuthProvider'
 import { MotionProvider } from '@/providers/MotionProvider'
 import { AuthRecoveryDialog } from '@/components/auth/AuthRecoveryDialog'
 import { MaintenanceOverlay } from '@/components/system/MaintenanceOverlay'
+import { ContentProtectionBoundary } from '@/components/security/ContentProtectionBoundary'
+import { OWNER_CAPTURE_HEADER } from '@/lib/ownerCapture'
 import { SITE_URL } from '@/lib/siteUrl'
 import { ogImage } from '@/lib/ogImage'
 import { DEFAULT_PUBLIC_LOCALE, isPublicLocale } from '@/lib/publicLocale'
@@ -133,6 +136,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   //   - base:nav: LanguageSwitcher ngay trong layout này (nhãn ngôn ngữ) — catalog gốc còn lại
   //     (`learn`, `speaking`) chỉ khu student cần, xem src/app/v2/student/layout.tsx.
   const messages = await messagesForV2Areas('landing', 'base:nav')
+  const ownerBypass = headers().get(OWNER_CAPTURE_HEADER) === '1'
 
   return (
     <html
@@ -146,7 +150,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <PostHogProvider>
             <NativeAuthProvider>
               <MotionProvider>
-                {children}
+                <ContentProtectionBoundary mode="strict" ownerBypass={ownerBypass}>
+                  {children}
+                </ContentProtectionBoundary>
                 <AuthRecoveryDialog />
                 {/* Màn chặn bảo trì toàn cục — cùng pattern mount với AuthRecoveryDialog
                     (interceptor bắn tín hiệu vào store, overlay render theo store). */}

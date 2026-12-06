@@ -865,3 +865,35 @@
   /* Skill bar colors */
   .print-bar-fill { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Bảo vệ toàn cục chống sao chép & chống in/xuất PDF cho mọi trang (trừ Owner đã mở khóa ownerBypass) */
+[data-content-guard='true'] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[data-content-guard='true'] input,
+[data-content-guard='true'] textarea,
+[data-content-guard='true'] [contenteditable='true'],
+[data-content-guard='true'] [data-allow-copy='true'],
+[data-content-guard='true'] [data-markable='true'] :not(.select-none) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@media print {
+  body:has([data-exam-protected='true']):not(:has([data-allow-print='true'])) > * {
+    display: none !important;
+  }
+  body:has([data-exam-protected='true']):not(:has([data-allow-print='true']))::after {
+    content: 'Nội dung thuộc bản quyền myDeutschFlow.com — Không hỗ trợ in hoặc xuất PDF.';
+    display: block !important;
+    padding: 64px 24px;
+    text-align: center;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #171615;
+  }
+}

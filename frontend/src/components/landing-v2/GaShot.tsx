@@ -78,7 +78,14 @@ export function GaShot({ name, caption, alt, accent, sizes }: GaShotProps) {
         className="overflow-x-auto md:overflow-x-visible"
       >
         {/* Ảnh mang sẵn kích thước thật (import tĩnh) nên ô giữ chỗ đúng tỉ lệ từ đầu — không nhảy layout. */}
-        <Image src={img} alt={alt} sizes={sizes} className="block h-auto w-full min-w-[720px] md:min-w-0" />
+        <Image
+          src={img}
+          width={img.width}
+          height={img.height}
+          alt={alt}
+          sizes={sizes}
+          className="block h-auto w-full min-w-[720px] md:min-w-0"
+        />
       </div>
       {/* Chỉ dẫn nằm NGOÀI figcaption và chỉ hiện khi thật sự còn phần khuất. `text-ga-muted` chứ
           không phải `text-ga-subtle`: đây là chỉ dẫn mang nghĩa, mà --ga-subtle chỉ đạt 2,2:1 trên

@@ -688,7 +688,7 @@ export function ObjectiveTeilView({ teil: rawTeil, kind, answers, onAnswer, resu
       {marks ? (
         // `contents`: không thêm hộp vào bố cục, chỉ làm gốc cho vùng chọn + lớp ẩn đánh dấu.
         // Có ngay từ đầu (không chờ tải) để SplitPanes không bị dựng lại khi đánh dấu về.
-        <div ref={marksRoot} className={cn('contents', marks.hidden && 'ga-marks-hidden')}>
+        <div ref={marksRoot} data-markable={canMark ? 'true' : undefined} className={cn('contents', marks.hidden && 'ga-marks-hidden')}>
           <MarkLayerContext.Provider value={layer}>{panes}</MarkLayerContext.Provider>
         </div>
       ) : (

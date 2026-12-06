@@ -27,3 +27,15 @@ export const ScrollView = stub
 export const Alert = {
   alert: (..._args: unknown[]): void => {},
 }
+
+export const AppState = {
+  currentState: 'active' as 'active' | 'background' | 'inactive',
+  addEventListener: (_type: string, _listener: (state: string) => void) => ({
+    remove: (): void => {},
+  }),
+}
+
+export const StyleSheet = {
+  create: <T extends Record<string, unknown>>(styles: T): T => styles,
+  absoluteFillObject: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
+}

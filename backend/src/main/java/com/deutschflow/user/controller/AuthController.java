@@ -22,6 +22,8 @@ import io.micrometer.core.instrument.MeterRegistry;
 import com.deutschflow.common.exception.BadRequestException;
 import com.deutschflow.common.exception.RateLimitExceededException;
 import com.deutschflow.common.security.ClientIpResolver;
+import com.deutschflow.common.security.JwtAuthFilter;
+import com.deutschflow.common.security.JwtService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -58,6 +60,12 @@ import java.util.function.Supplier;
 public class AuthController {
 
     private static final String REFRESH_TOKEN_COOKIE = "refresh_token";
+    private static final String AUTH_ACCESS_COOKIE = JwtAuthFilter.AUTH_ACCESS_COOKIE;
+    private static final String AUTH_EXP_COOKIE = "auth_exp";
+    private static final String AUTH_LOGGED_IN_COOKIE = "auth_logged_in";
+    private static final String AUTH_ROLE_COOKIE = "auth_role";
+    private static final String AUTH_ORG_ROLE_COOKIE = "auth_org_role";
+    private static final String OWNER_CAPTURE_COOKIE = "df_owner_capture";
 
     private static final String BUSY_MESSAGE = "Server is busy. Please try again in a moment.";
 
@@ -78,6 +86,15 @@ public class AuthController {
 
     @Value("${app.jwt.refresh-token-expiry-ms}")
     private long refreshTokenExpiryMs;
+
+    @Value("${app.jwt.access-token-expiry-ms:900000}")
+    private long accessTokenExpiryMs = 900_000L;
+
+    @Value("${app.auth.cookie-domain:}")
+    private String configuredCookieDomain = "";
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private JwtService jwtService;
 
     // ─── Public endpoints ──────────────────────────────────────────────────────
 
@@ -109,7 +126,7 @@ public class AuthController {
         registrationAbuseGuard.check(request, httpRequest.getHeader(TURNSTILE_HEADER), ip,
                 isMobileRequest(httpRequest));
         AuthResponse authResp = withAuthBulkhead(() -> authService.register(request));
-        setRefreshTokenCookie(authResp.refreshToken(), httpResponse);
+        applySessionCookies(authResp, httpRequest, httpResponse);
         return isMobileRequest(httpRequest) ? authResp : stripRefreshToken(authResp);
     }
 
@@ -159,7 +176,7 @@ public class AuthController {
                     authRateLimiterService.registrationVerifyIpRetryAfterSeconds());
         }
         AuthResponse authResp = registrationVerificationService.verify(request.email(), request.code());
-        setRefreshTokenCookie(authResp.refreshToken(), httpResponse);
+        applySessionCookies(authResp, httpRequest, httpResponse);
         return isMobileRequest(httpRequest) ? authResp : stripRefreshToken(authResp);
     }
 
@@ -234,7 +251,7 @@ public class AuthController {
             return ResponseEntity.ok(challenge.challenge());
         }
         AuthResponse authResp = ((LoginResult.Session) result).response();
-        setRefreshTokenCookie(authResp.refreshToken(), httpResponse);
+        applySessionCookies(authResp, httpRequest, httpResponse);
         // Native mobile clients (Capacitor) cannot use HttpOnly cookies cross-origin.
         // They send X-Platform header and receive the refresh token in the body instead.
         return ResponseEntity.ok(isMobileRequest(httpRequest) ? authResp : stripRefreshToken(authResp));
@@ -290,7 +307,7 @@ public class AuthController {
         String ip = guardMfaIp(httpRequest);
         MfaService.EnrollmentResult result = mfaService.confirmEnrollment(request.mfaToken(), request.code(), ip);
         AuthResponse session = result.session();
-        setRefreshTokenCookie(session.refreshToken(), httpResponse);
+        applySessionCookies(session, httpRequest, httpResponse);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("recoveryCodes", List.copyOf(result.recoveryCodes()));
         body.put("session", isMobileRequest(httpRequest) ? session : stripRefreshToken(session));
@@ -304,7 +321,7 @@ public class AuthController {
                                   HttpServletResponse httpResponse) {
         String ip = guardMfaIp(httpRequest);
         AuthResponse session = mfaService.verify(request.mfaToken(), request.code(), request.recoveryCode(), ip).session();
-        setRefreshTokenCookie(session.refreshToken(), httpResponse);
+        applySessionCookies(session, httpRequest, httpResponse);
         return isMobileRequest(httpRequest) ? session : stripRefreshToken(session);
     }
 
@@ -352,7 +369,7 @@ public class AuthController {
         }
 
         AuthResponse authResp = authService.refresh(token);
-        setRefreshTokenCookie(authResp.refreshToken(), httpResponse);
+        applySessionCookies(authResp, httpRequest, httpResponse);
         return isMobileRequest(httpRequest) ? authResp : stripRefreshToken(authResp);
     }
 
@@ -362,15 +379,22 @@ public class AuthController {
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@AuthenticationPrincipal User user,
+                       HttpServletRequest httpRequest,
                        HttpServletResponse httpResponse) {
         authService.logout(user.getId());
-        clearRefreshTokenCookie(httpResponse);
+        clearSessionCookies(httpRequest, httpResponse);
     }
 
-    /** 200 OK — thông tin user hiện tại. */
+    /** 200 OK — thông tin user hiện tại (kèm tự gia hạn thẻ df_owner_capture cho trình duyệt của ADMIN). */
     @GetMapping("/me")
-    public AuthResponse me(@AuthenticationPrincipal User user) {
-        return authService.me(user);
+    public AuthResponse me(@AuthenticationPrincipal User user,
+                           HttpServletRequest httpRequest,
+                           HttpServletResponse httpResponse) {
+        AuthResponse resp = authService.me(user);
+        if (user != null && user.getRole() == User.Role.ADMIN && !isMobileRequest(httpRequest)) {
+            maybeSetOwnerCaptureCookie(user.getEmail(), user.getId(), httpRequest, httpResponse);
+        }
+        return resp;
     }
 
     /** 200 OK — cập nhật ngôn ngữ giao diện (vi | en | de). */
@@ -529,6 +553,100 @@ public class AuthController {
                 .maxAge(0)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
+    private String resolveSharedCookieDomain(HttpServletRequest request) {
+        if (configuredCookieDomain != null && !configuredCookieDomain.isBlank()) {
+            return configuredCookieDomain.trim();
+        }
+        if (request == null) return null;
+        String host = request.getServerName();
+        if (host == null) return null;
+        String lower = host.trim().toLowerCase(java.util.Locale.ROOT);
+        if (lower.equals("mydeutschflow.com") || lower.endsWith(".mydeutschflow.com")) {
+            return ".mydeutschflow.com";
+        }
+        return null;
+    }
+
+    private static boolean isSecureRequest(HttpServletRequest request, String sharedDomain) {
+        if (sharedDomain != null) return true;
+        if (request == null) return true;
+        return request.isSecure() || "https".equalsIgnoreCase(request.getHeader("X-Forwarded-Proto"));
+    }
+
+    private static ResponseCookie buildWebCookie(String name, String value, boolean httpOnly,
+                                                 boolean secure, String domain, Duration maxAge) {
+        ResponseCookie.ResponseCookieBuilder b = ResponseCookie.from(name, value == null ? "" : value)
+                .httpOnly(httpOnly)
+                .secure(secure)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(maxAge);
+        if (domain != null && !domain.isBlank()) {
+            b.domain(domain);
+        }
+        return b.build();
+    }
+
+    private void applySessionCookies(AuthResponse authResp, HttpServletRequest request, HttpServletResponse response) {
+        setRefreshTokenCookie(authResp.refreshToken(), response);
+        if (isMobileRequest(request)) return;
+
+        String domain = resolveSharedCookieDomain(request);
+        boolean secure = isSecureRequest(request, domain);
+        long accessMs = jwtService != null && jwtService.getAccessTokenExpiryMs() > 0
+                ? jwtService.getAccessTokenExpiryMs()
+                : (accessTokenExpiryMs > 0 ? accessTokenExpiryMs : 900_000L);
+        Duration accessTtl = Duration.ofMillis(accessMs);
+        Duration sessionTtl = Duration.ofMillis(refreshTokenExpiryMs > 0 ? refreshTokenExpiryMs : 7L * 24 * 3_600_000L);
+        long expEpochMs = System.currentTimeMillis() + accessMs;
+
+        if (authResp.accessToken() != null && !authResp.accessToken().isBlank()) {
+            response.addHeader(HttpHeaders.SET_COOKIE,
+                    buildWebCookie(AUTH_ACCESS_COOKIE, authResp.accessToken(), true, secure, domain, accessTtl).toString());
+            response.addHeader(HttpHeaders.SET_COOKIE,
+                    buildWebCookie(AUTH_EXP_COOKIE, String.valueOf(expEpochMs), false, secure, domain, sessionTtl).toString());
+        }
+        response.addHeader(HttpHeaders.SET_COOKIE,
+                buildWebCookie(AUTH_LOGGED_IN_COOKIE, "1", false, secure, domain, sessionTtl).toString());
+        if (authResp.role() != null && !authResp.role().isBlank()) {
+            response.addHeader(HttpHeaders.SET_COOKIE,
+                    buildWebCookie(AUTH_ROLE_COOKIE, authResp.role().trim().toUpperCase(java.util.Locale.ROOT), false, secure, domain, sessionTtl).toString());
+        }
+        response.addHeader(HttpHeaders.SET_COOKIE,
+                buildWebCookie(AUTH_ORG_ROLE_COOKIE,
+                        authResp.orgRole() != null ? authResp.orgRole().trim().toUpperCase(java.util.Locale.ROOT) : "",
+                        false, secure, domain, sessionTtl).toString());
+
+        if ("ADMIN".equalsIgnoreCase(authResp.role())) {
+            maybeSetOwnerCaptureCookie(authResp.email(), authResp.userId(), request, response);
+        }
+    }
+
+    private void maybeSetOwnerCaptureCookie(String email, Long userId,
+                                            HttpServletRequest request, HttpServletResponse response) {
+        if (jwtService == null) return;
+        String domain = resolveSharedCookieDomain(request);
+        boolean secure = isSecureRequest(request, domain);
+        String ownerToken = jwtService.generateOwnerCaptureToken(email, userId);
+        response.addHeader(HttpHeaders.SET_COOKIE,
+                buildWebCookie(OWNER_CAPTURE_COOKIE, ownerToken, true, secure, domain,
+                        Duration.ofMillis(JwtService.OWNER_CAPTURE_TTL_MS)).toString());
+    }
+
+    private void clearSessionCookies(HttpServletRequest request, HttpServletResponse response) {
+        clearRefreshTokenCookie(response);
+        String domain = resolveSharedCookieDomain(request);
+        boolean secure = isSecureRequest(request, domain);
+        // Xoá cả biến thể domain dùng chung (.mydeutschflow.com) lẫn host-only (dọn cookie cũ trước đợt HttpOnly).
+        for (String d : new String[]{domain, null}) {
+            response.addHeader(HttpHeaders.SET_COOKIE, buildWebCookie(AUTH_ACCESS_COOKIE, "", true, secure, d, Duration.ZERO).toString());
+            response.addHeader(HttpHeaders.SET_COOKIE, buildWebCookie(AUTH_EXP_COOKIE, "", false, secure, d, Duration.ZERO).toString());
+            response.addHeader(HttpHeaders.SET_COOKIE, buildWebCookie(AUTH_LOGGED_IN_COOKIE, "", false, secure, d, Duration.ZERO).toString());
+            response.addHeader(HttpHeaders.SET_COOKIE, buildWebCookie(AUTH_ROLE_COOKIE, "", false, secure, d, Duration.ZERO).toString());
+            response.addHeader(HttpHeaders.SET_COOKIE, buildWebCookie(AUTH_ORG_ROLE_COOKIE, "", false, secure, d, Duration.ZERO).toString());
+        }
     }
 
     /**

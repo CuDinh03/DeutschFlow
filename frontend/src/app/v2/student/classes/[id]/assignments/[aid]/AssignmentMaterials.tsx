@@ -13,6 +13,10 @@ import { apiMessage } from '@/lib/api'
 import { fetchAssignmentMaterials, fetchAssignmentMaterialUrl } from '@/lib/studentClassesApi'
 import type { Material, MaterialKind } from '@/lib/materialApi'
 import { GaCap, GaGlyph } from '@/components/ui-v2'
+import {
+  StudentProtectedMaterialModal,
+  canPreviewInlineProtected,
+} from '@/components/security/StudentProtectedMaterialModal'
 
 const KIND_ICON: Record<MaterialKind, typeof FileText> = {
   PDF: FileText, DOCX: FileText, PPTX: FileText, OTHER: FileText,
@@ -32,6 +36,7 @@ export function AssignmentMaterials({ assignmentId }: { assignmentId: number }) 
   const [items, setItems] = useState<Material[]>([])
   const [loading, setLoading] = useState(true)
   const [opening, setOpening] = useState<number | null>(null)
+  const [previewState, setPreviewState] = useState<{ material: Material; url: string } | null>(null)
 
   useEffect(() => {
     let active = true
@@ -49,7 +54,11 @@ export function AssignmentMaterials({ assignmentId }: { assignmentId: number }) 
     setOpening(m.id)
     try {
       const fresh = await fetchAssignmentMaterialUrl(assignmentId, m.id)
-      window.open(fresh, '_blank', 'noopener,noreferrer')
+      if (canPreviewInlineProtected(m.kind)) {
+        setPreviewState({ material: m, url: fresh })
+      } else {
+        window.open(fresh, '_blank', 'noopener,noreferrer')
+      }
     } catch (e) {
       toast.error(apiMessage(e) || t('openError'))
     } finally {
@@ -99,6 +108,11 @@ export function AssignmentMaterials({ assignmentId }: { assignmentId: number }) 
       <p className="ga-ui mt-2.5 flex items-center gap-1.5 text-[12px] text-ga-subtle">
         <Paperclip size={12} /> {t('hint')}
       </p>
+      <StudentProtectedMaterialModal
+        material={previewState?.material ?? null}
+        resolvedUrl={previewState?.url ?? null}
+        onClose={() => setPreviewState(null)}
+      />
     </div>
   )
 }

@@ -56,6 +56,12 @@ public class JwtService {
     /** Token thử thách 2FA giữa bước mật khẩu và bước mã — KHÔNG BAO GIỜ là access token. */
     public static final String TYP_MFA = "mfa";
     /**
+     * Thẻ thông hành trình duyệt 30 ngày của Chủ dự án (ADMIN đã qua 2FA) để mở khóa chụp/quay màn hình
+     * trên Edge Middleware của web — KHÔNG BAO GIỜ được chấp nhận làm API access token tại JwtAuthFilter.
+     */
+    public static final String TYP_OWNER_CAPTURE = "owner_capture";
+    public static final long OWNER_CAPTURE_TTL_MS = 30L * 24L * 3_600_000L;
+    /**
      * Phiên hỗ trợ chỉ-đọc: ADMIN xem ứng dụng dưới danh tính người dùng đích ({@code sub}). Nhận khi bật
      * {@code app.security.support-session.enabled} và phiên còn mở trong DB — xem {@link #generateSupportToken}.
      */
@@ -187,6 +193,31 @@ public class JwtService {
 
         log.info("[JwtService] Initialized — signing: {}, verify keys: {}, TTL: {}min, issuer: {}, audience: {}, requireIssAud: {}",
                 signingAlgorithm, verifyKeys.size(), accessTokenExpiryMs / 60_000, issuer, audience, requireIssAud);
+    }
+
+    public long getAccessTokenExpiryMs() {
+        return accessTokenExpiryMs;
+    }
+
+    /**
+     * Cấp thẻ thông hành trình duyệt 30 ngày cho ADMIN đã xác thực (chỉ dùng cho Edge Middleware web kiểm tra
+     * quyền chụp/quay màn hình của Chủ dự án, không có hiệu lực gọi API).
+     */
+    public String generateOwnerCaptureToken(String adminEmail, Long adminUserId) {
+        long now = System.currentTimeMillis();
+        JwtBuilder builder = Jwts.builder()
+                .id(newJti())
+                .subject(adminEmail != null ? adminEmail : "owner")
+                .claim(CLAIM_TYP, TYP_OWNER_CAPTURE)
+                .claim("role", "ADMIN")
+                .issuer(issuer)
+                .audience().add(audience).and()
+                .issuedAt(new Date(now))
+                .expiration(new Date(now + OWNER_CAPTURE_TTL_MS));
+        if (adminUserId != null) {
+            builder.claim("userId", adminUserId);
+        }
+        return builder.signWith(signingKey).compact();
     }
 
     public String generateAccessToken(User user) {

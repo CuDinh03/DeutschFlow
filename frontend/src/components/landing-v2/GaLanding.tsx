@@ -16,6 +16,7 @@ import { ExamClip } from './ExamClip'
 import { GaShot } from './GaShot'
 import { MobileStickyCta } from './MobileStickyCta'
 import { OccupationExplorer } from './OccupationExplorer'
+import type { OccupationDetail, OccupationSummary } from '@/lib/occupationTypes'
 import { CastSection } from './CastSection'
 import { PlansPreviewBand } from './PlansPreviewBand'
 import { PUBLIC_V3_ASSETS } from './publicV3Assets'
@@ -56,7 +57,13 @@ const SECTION = 'mx-auto max-w-[1240px] px-5 py-12 sm:px-8 md:py-[72px] lg:px-[6
 const SHOT_HALF_SIZES = '(min-width: 1240px) 600px, (min-width: 1024px) 50vw, (min-width: 768px) calc(100vw - 64px), 720px'
 const H2 = 'font-ga-display text-ga-m-h2-m sm:text-ga-m-h2-t lg:text-ga-m-h2 text-ga-ink'
 
-export function GaLanding() {
+export function GaLanding({
+  initialOccupations = null,
+  initialOccupationDetail = null,
+}: {
+  initialOccupations?: OccupationSummary[] | null
+  initialOccupationDetail?: OccupationDetail | null
+} = {}) {
   const t = useTranslations('v2.landing')
   const raw = <T,>(key: string): T => t.raw(key) as T
   const rawLocale = useLocale()
@@ -166,6 +173,8 @@ export function GaLanding() {
                 startHref={START_HREF}
                 onStart={() => trackCta('occupation_explorer')}
                 onSelect={trackOccupation}
+                initialCatalog={initialOccupations}
+                initialDetail={initialOccupationDetail}
               />
             </div>
           </div>

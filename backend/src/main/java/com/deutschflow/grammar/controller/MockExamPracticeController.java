@@ -46,6 +46,8 @@ public class MockExamPracticeController {
     private final OrgPoolGuard orgPoolGuard;
     private final ObjectMapper om;
     private final ExamItemAiService itemAi;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.deutschflow.grammar.service.ExamAntiScrapingService antiScrapingService;
 
     public MockExamPracticeController(MockExamPracticeService practice, ExamScoringService scoring,
                                       AiExamEvaluatorService evaluator, AsyncJobService jobs,
@@ -99,6 +101,9 @@ public class MockExamPracticeController {
 
     @GetMapping("/{examId}")
     public PracticeDtos.Overview overview(@PathVariable long examId, @AuthenticationPrincipal User user) {
+        if (antiScrapingService != null && user != null) {
+            antiScrapingService.checkExamAccess(user.getId(), examId, user);
+        }
         return practice.overview(user, examId);
     }
 

@@ -201,4 +201,24 @@ class UserAvatarServiceTest {
 
         assertEquals(OLD_URL, service.viewUrl(OLD_URL));
     }
+
+    @Test
+    void updateAvatar_largeRasterImage_isDownscaledTo256Square() throws Exception {
+        java.awt.image.BufferedImage large = new java.awt.image.BufferedImage(600, 800, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(large, "png", baos);
+        MockMultipartFile upload = new MockMultipartFile("file", "portrait.png", "image/png", baos.toByteArray());
+
+        org.mockito.ArgumentCaptor<org.springframework.web.multipart.MultipartFile> captor =
+                org.mockito.ArgumentCaptor.forClass(org.springframework.web.multipart.MultipartFile.class);
+        when(s3StorageService.uploadFile(captor.capture(), eq("avatar")))
+                .thenReturn(new S3StorageService.S3UploadResult("avatar/resized.png", "https://media.example.com/avatar/resized.png"));
+
+        service.updateAvatar(userWithAvatar(null), upload);
+
+        java.awt.image.BufferedImage stored = javax.imageio.ImageIO.read(captor.getValue().getInputStream());
+        assertNotNull(stored);
+        assertEquals(256, stored.getWidth());
+        assertEquals(256, stored.getHeight());
+    }
 }

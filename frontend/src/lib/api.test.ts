@@ -79,7 +79,9 @@ async function bootstrap(
 }
 
 beforeEach(() => {
-  h.setTokens.mockClear()
+  h.isSupportMode.mockReset()
+  h.isSupportMode.mockReturnValue(false)
+  h.setTokens.mockReset()
   h.recordTokenRefresh.mockClear()
   h.clearTokens.mockClear()
   h.setNeedsReauth.mockClear()
@@ -304,5 +306,63 @@ describe('api interceptor — phiên hỗ trợ chỉ-đọc (V370)', () => {
     expect(plan.refreshCount).toBe(0)
     expect(h.clearTokens).not.toHaveBeenCalled()
     expect(h.markSupportSessionEnded).not.toHaveBeenCalled()
+  })
+})
+
+describe('api interceptor — Zero-401 proactive single-flight refresh & HttpOnly sentinel', () => {
+  it('làm mới chủ động ĐÚNG 1 LẦN trước 5 request Dashboard song song khi auth_exp đã hết hạn → 0 lần 401', async () => {
+    let cookieJar = `auth_logged_in=1; auth_exp=${Date.now() - 10_000}; auth_role=STUDENT`
+    Object.defineProperty(document, 'cookie', {
+      configurable: true,
+      get: () => cookieJar,
+      set: () => {},
+    })
+
+    let refreshed = false
+    let count401 = 0
+    const { api, plan } = await bootstrap((url) => {
+      if (url.includes('/auth/refresh')) {
+        refreshed = true
+        cookieJar = `auth_logged_in=1; auth_exp=${Date.now() + 900_000}; auth_role=STUDENT`
+        return { status: 200, data: { accessToken: 'fresh-proactive-jwt' } }
+      }
+      if (!refreshed) {
+        count401 += 1
+        return { status: 401, data: { message: 'expired' } }
+      }
+      return { status: 200, data: { ok: true } }
+    })
+    h.setTokens.mockImplementation(({ accessToken }: { accessToken?: string }) => {
+      h.getAccessToken.mockReturnValue(accessToken ?? null)
+    })
+
+    const results = await Promise.all([
+      api.get('/auth/me'),
+      api.get('/student/dashboard'),
+      api.get('/roadmap/me'),
+      api.get('/notifications/unread-count'),
+      api.get('/onboarding/status'),
+    ])
+
+    expect(results).toHaveLength(5)
+    expect(plan.refreshCount).toBe(1)
+    expect(count401).toBe(0)
+
+    cookieJar = ''
+  })
+
+  it('sentinel __cookie_session__ không bị gắn vào header Authorization (để trình duyệt gửi cookie HttpOnly)', async () => {
+    let seenAuthHeader: string | undefined
+    const { api } = await bootstrap(() => ({ status: 200, data: { ok: true } }))
+    const origAdapter = api.defaults.adapter
+    api.defaults.adapter = (async (config: { headers?: Record<string, unknown> }) => {
+      seenAuthHeader = config.headers?.Authorization as string | undefined
+      return (origAdapter as (c: unknown) => Promise<unknown>)(config)
+    }) as never
+    h.getAccessToken.mockReturnValue('__cookie_session__')
+
+    await api.get('/student/dashboard')
+
+    expect(seenAuthHeader).toBeUndefined()
   })
 })

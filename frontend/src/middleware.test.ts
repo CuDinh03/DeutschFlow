@@ -137,3 +137,42 @@ describe('middleware — người đã đăng nhập vào trang đăng nhập v�
     }
   })
 })
+
+describe('middleware — chống giả mạo header x-df-owner-capture & phiên quay lại sau 15 phút', () => {
+  const snapshot = { ...process.env }
+  afterEach(() => {
+    for (const k of ENV_KEYS) delete process.env[k]
+    if (snapshot.JWT_SECRET) process.env.JWT_SECRET = snapshot.JWT_SECRET
+    if (snapshot.JWT_RSA_PUBLIC_KEY) process.env.JWT_RSA_PUBLIC_KEY = snapshot.JWT_RSA_PUBLIC_KEY
+  })
+
+  it('gỡ sạch header x-df-owner-capture do client cố tình giả mạo và chỉ bật khi df_owner_capture có chữ ký hợp lệ', async () => {
+    setVerifier(true)
+    const spoofed = new NextRequest('https://app.test/', {
+      headers: { 'x-df-owner-capture': '1' },
+    })
+    const resAnon = await middleware(spoofed)
+    expect(resAnon.headers.get('x-middleware-request-x-df-owner-capture')).toBeNull()
+
+    const ownerToken = await new SignJWT({ typ: 'owner_capture', role: 'ADMIN' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime('30d')
+      .sign(new TextEncoder().encode('test-hs256-secret'))
+    const resOwner = await middleware(req('/', { df_owner_capture: ownerToken }))
+    expect(resOwner.headers.get('x-middleware-request-x-df-owner-capture')).toBe('1')
+  })
+
+  it('học viên hết hạn auth_access sau 15 phút nhưng còn auth_logged_in=1 được cho qua /v2/student/dashboard để client refresh, nhưng vẫn bị chặn ở /v2/admin', async () => {
+    setVerifier(true)
+    const resStudent = await middleware(
+      req('/v2/student/dashboard/', { auth_logged_in: '1', auth_role: 'STUDENT' }),
+    )
+    expect(isPassThrough(resStudent)).toBe(true)
+
+    const resAdminAttempt = await middleware(
+      req('/v2/admin/users/', { auth_logged_in: '1', auth_role: 'STUDENT' }),
+    )
+    expect(resAdminAttempt.status).toBe(307)
+    expect(resAdminAttempt.headers.get('location') ?? '').toContain('/v2/login')
+  })
+})

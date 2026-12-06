@@ -1,4 +1,5 @@
 import { refreshAccessToken } from '@/lib/api'
+import { isBearerToken, isCookieAccessTokenExpiring, shouldSkipProactiveRefreshForUrl } from '@/lib/authCookieMeta'
 import { getAccessToken, isSupportMode, markSupportSessionEnded } from '@/lib/authSession'
 
 /**
@@ -19,8 +20,17 @@ import { getAccessToken, isSupportMode, markSupportSessionEnded } from '@/lib/au
 export async function authFetch(input: string | URL, init: RequestInit = {}): Promise<Response> {
   const send = (token: string | null): Promise<Response> => {
     const headers = new Headers(init.headers)
-    if (token) headers.set('Authorization', `Bearer ${token}`)
+    if (isBearerToken(token)) headers.set('Authorization', `Bearer ${token}`)
     return fetch(input, { ...init, headers, credentials: init.credentials ?? 'include' })
+  }
+
+  const urlStr = typeof input === 'string' ? input : input.toString()
+  if (!isSupportMode() && !shouldSkipProactiveRefreshForUrl(urlStr) && isCookieAccessTokenExpiring()) {
+    try {
+      await refreshAccessToken()
+    } catch {
+      // Thất bại thoáng qua ở bước làm mới chủ động — vẫn gửi request để nhận phản hồi thật.
+    }
   }
 
   const res = await send(getAccessToken())

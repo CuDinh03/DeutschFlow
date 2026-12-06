@@ -210,6 +210,9 @@ export function GaSidebar({ nav }: GaSidebarProps) {
                 <img
                   src={user.avatarUrl}
                   alt=""
+                  width={36}
+                  height={36}
+                  decoding="async"
                   className="h-9 w-9 shrink-0 rounded-ga-pill border border-ga-line object-cover"
                 />
               ) : (

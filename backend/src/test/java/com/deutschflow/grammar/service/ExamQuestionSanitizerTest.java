@@ -172,4 +172,23 @@ class ExamQuestionSanitizerTest {
         assertFalse(out.contains("\"accept\""));
         assertFalse(out.contains("\"evidence\""));
     }
+
+    @Test
+    @DisplayName("nhúng thủy vân Zero-Width Canary theo userId vào câu hỏi nhưng giữ nguyên context bài đọc để không lệch PassageMarker")
+    void stripAnswerKeyWithWatermark_embedsUserIdAndPreservesPassageContext() throws Exception {
+        String json = """
+            {"sections":[{"name":"LESEN","teile":[{"teil":1,"vorspann_de":"Lesen Sie den Text genau.",
+              "context":"Dieser Lesetext bleibt komplett unverändert für den Textmarker.",
+              "items":[{"id":"L1-1","question":"Was sucht Herr Weber heute?","correct":"A"}]}]}]}
+            """;
+
+        String sanitized = sanitizer.stripAnswerKey(json, 987654L);
+
+        assertNotNull(sanitized);
+        assertEquals(987654L, ExamQuestionSanitizer.extractWatermarkUserId(sanitized));
+        Map<?, ?> root = om.readValue(sanitized, Map.class);
+        Map<?, ?> teil = (Map<?, ?>) ((List<?>) ((Map<?, ?>) ((List<?>) root.get("sections")).get(0)).get("teile")).get(0);
+        assertEquals("Dieser Lesetext bleibt komplett unverändert für den Textmarker.", teil.get("context"));
+        assertNull(ExamQuestionSanitizer.extractWatermarkUserId((String) teil.get("context")));
+    }
 }

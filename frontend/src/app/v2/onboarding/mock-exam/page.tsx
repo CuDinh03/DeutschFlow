@@ -12,6 +12,7 @@ import { useTracking } from '@/hooks/useTracking'
 import { aiSpeakingApi } from '@/lib/aiSpeakingApi'
 import { startRecorder, RecorderHandle } from '@/lib/voiceRecorder'
 import { GaCard, GaBtn, GaCap, GaGlyph } from '@/components/ui-v2'
+import { ContentProtectionBoundary } from '@/components/security/ContentProtectionBoundary'
 import { GaAuthShell } from '../../authShared'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -299,6 +300,7 @@ export default function V2OnboardingMockExamPage() {
 
   // ─── RECORDING state ──────────────────────────────────────
   return (
+    <ContentProtectionBoundary mode="strict" watermarkContext="Onboarding Mock Exam">
     <GaAuthShell showBackToLanding={false}>
       <MicDeniedGuide className="mb-4" />
       <GaCard className="relative overflow-hidden shadow-ga-panel">
@@ -345,5 +347,6 @@ export default function V2OnboardingMockExamPage() {
         </div>
       </GaCard>
     </GaAuthShell>
+    </ContentProtectionBoundary>
   )
 }

@@ -1,10 +1,16 @@
 import * as React from 'react'
+import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale } from 'next-intl/server'
 import { GaShell } from '@/components/ui-v2'
 import { RoleAreaGuard } from '../RoleAreaGuard'
 import { messagesForV2Areas } from '@/i18n/pickV2Messages'
 import { OrgLicenseProvider } from '../OrgLicenseGate'
+
+export const metadata: Metadata = {
+  title: 'Trung tâm · myDeutschFlow',
+  robots: { index: false, follow: false },
+}
 
 /**
  * /v2/org — organization role shell (sidebar + teal roleAccent via data-role).

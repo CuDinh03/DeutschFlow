@@ -24,9 +24,11 @@ export function FounderBand() {
         <div className="flex items-center gap-4 md:block">
           <Image
             src={founderInk}
+            width={founderInk.width}
+            height={founderInk.height}
             alt={t('photoAlt')}
             sizes="(min-width: 768px) 340px, 96px"
-            className="block h-24 w-24 shrink-0 rounded-ga-md object-cover md:h-auto md:w-full md:max-w-[340px] md:rounded-ga-lg"
+            className="block h-24 w-24 shrink-0 rounded-ga-md object-cover md:aspect-square md:h-auto md:w-full md:max-w-[340px] md:rounded-ga-lg"
           />
           <div className="md:hidden">
             <GaCap className="mb-1 text-ga-yellow">{t('cap')}</GaCap>

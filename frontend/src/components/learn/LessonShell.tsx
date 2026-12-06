@@ -5,6 +5,8 @@ import { ArrowLeft, Clock, Target } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { GaProgress, TkSeg } from '@/components/ui-v2'
+import { useV2DocumentTitle } from '@/components/ui-v2/V2DocumentTitle'
+import { ContentProtectionBoundary } from '@/components/security/ContentProtectionBoundary'
 
 /**
  * LessonShell — vỏ dùng chung cho bài Học và bài Luyện (S-04 / B-17).
@@ -67,11 +69,13 @@ export function LessonShell({
   aside,
 }: LessonShellProps) {
   const t = useTranslations('v2.student.lessonShell')
+  useV2DocumentTitle(title)
 
   const hasMinutes = typeof estimatedMinutes === 'number' && estimatedMinutes > 0
   const hasProgress = !!progress && progress.total > 0
 
   return (
+    <ContentProtectionBoundary mode="strict" watermarkContext={title}>
     <div className="ga-ui flex min-h-full flex-col">
       <header className="sticky top-0 z-20 border-b border-ga-line bg-ga-card/95 backdrop-blur-md">
         <div className="mx-auto w-full max-w-6xl px-4 py-3 sm:px-6 lg:px-10">
@@ -170,5 +174,6 @@ export function LessonShell({
         </div>
       </div>
     </div>
+    </ContentProtectionBoundary>
   )
 }

@@ -7,6 +7,8 @@ import { BookOpen, Check, CircleHelp, Clock, Eye, EyeOff, Headphones, Lightbulb,
 import { cn } from '@/lib/utils'
 import { useImmersiveChrome } from '@/components/ui-v2/useImmersiveChrome'
 import { GaGlyph } from '@/components/ui-v2/GaGlyph'
+import { useV2DocumentTitle } from '@/components/ui-v2/V2DocumentTitle'
+import { ContentProtectionBoundary } from '@/components/security/ContentProtectionBoundary'
 import { formatClock } from './practiceModel'
 
 export type PracticeSaveState = 'idle' | 'saving' | 'saved' | 'error'
@@ -87,6 +89,7 @@ export function PracticeShell({
 }: PracticeShellProps) {
   const t = useTranslations('v2.student.practice')
   useImmersiveChrome()
+  useV2DocumentTitle(title)
   const [slot, setSlot] = React.useState<HTMLElement | null>(null)
 
   const [clockHidden, setClockHidden] = React.useState(false)
@@ -133,6 +136,7 @@ export function PracticeShell({
   const Icon = section ? SECTION_ICON[section] : undefined
 
   return (
+    <ContentProtectionBoundary mode="strict" watermarkContext={subtitle || title}>
     <div className="fixed inset-0 z-50 flex flex-col bg-ga-bg">
       <header className="shrink-0 border-b border-ga-line bg-ga-card/95 backdrop-blur-md">
         <div className="flex min-h-14 items-center gap-2 px-2 py-1.5 lg:gap-3 lg:px-4">
@@ -241,6 +245,7 @@ export function PracticeShell({
         </footer>
       )}
     </div>
+    </ContentProtectionBoundary>
   )
 }
 

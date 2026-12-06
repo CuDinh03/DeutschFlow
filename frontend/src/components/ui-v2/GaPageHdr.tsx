@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { GaCap } from './GaCap'
+import { V2DocumentTitleSync } from './V2DocumentTitle'
 
 /**
  * GaPageHdr — page title band (h1 display) + subtitle + right action slot.
@@ -47,6 +48,7 @@ export function GaPageHdr({ title, subtitle, eyebrow, right, accent = false, acc
         />
       )}
       <div className="min-w-0">
+        {typeof title === 'string' && <V2DocumentTitleSync title={title} />}
         {eyebrow && <GaCap className="mb-2">{eyebrow}</GaCap>}
         <h1 className="font-ga-display text-[24px] font-medium leading-[1.15] tracking-[-0.015em] text-ga-ink sm:text-[28px] lg:text-[36px]">
           {title}

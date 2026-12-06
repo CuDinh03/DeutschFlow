@@ -25,6 +25,8 @@ import { answeredCount as groupAnswered } from '@/lib/practiceTeil'
 import { asHref, oralRoute } from '@/lib/examRoutes'
 import { saveAttemptDraft, stopAttempt } from '@/lib/mockAttemptApi'
 import { stopExamTts } from '@/lib/examTts'
+import { isOwnerCaptureBypass, usePreventScreenCapture } from '@/lib/screenProtection'
+import { useAuthStore } from '@/stores/useAuthStore'
 import {
   anchorFromServer,
   createDraftAutosaver,
@@ -70,6 +72,8 @@ export default function ExamAttemptScreen() {
 function ExamAttemptRunner() {
   const theme = useTheme()
   const c = theme.colors
+  const userRole = useAuthStore((s) => s.user?.role)
+  usePreventScreenCapture('df-exam-attempt', isOwnerCaptureBypass(userRole))
   const params = useLocalSearchParams<{ examId: string; attemptId: string; title?: string; level?: string }>()
   const examId = Number(params.examId)
   const attemptId = Number(params.attemptId)

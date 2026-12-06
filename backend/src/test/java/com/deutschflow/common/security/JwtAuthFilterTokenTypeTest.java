@@ -333,4 +333,54 @@ class JwtAuthFilterTokenTypeTest {
             verify(sseTicketService, never()).consume(anyString());
         }
     }
+
+    @Nested
+    @DisplayName("Cookie HttpOnly auth_access & thẻ Owner df_owner_capture")
+    class CookieAccessAndOwnerPass {
+
+        @Test
+        @DisplayName("xác thực thành công từ cookie HttpOnly auth_access khi không có Authorization header")
+        void authenticatesFromHttpOnlyAuthAccessCookie() throws Exception {
+            when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(student());
+            MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/auth/me");
+            req.setCookies(new jakarta.servlet.http.Cookie("auth_access", jwtService.generateAccessToken(student())));
+
+            Result r = run(filter(false), req);
+
+            assertThat(r.chainCalled()).isTrue();
+            assertThat(auth()).isNotNull();
+            assertThat(((User) auth().getPrincipal()).getEmail()).isEqualTo(EMAIL);
+        }
+
+        @Test
+        @DisplayName("Authorization: Bearer luôn ưu tiên hơn Cookie auth_access (bảo toàn cách ly SupportSession / Mobile)")
+        void bearerHeaderTakesPrecedenceOverCookie() throws Exception {
+            User admin = User.builder()
+                    .id(1L).email("admin@deutschflow.app").displayName("Admin")
+                    .passwordHash("h").role(User.Role.ADMIN).locale(User.Locale.vi).active(true).build();
+            when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(student());
+
+            MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/auth/me");
+            req.addHeader("Authorization", "Bearer " + jwtService.generateAccessToken(student()));
+            req.setCookies(new jakarta.servlet.http.Cookie("auth_access", jwtService.generateAccessToken(admin)));
+
+            Result r = run(filter(false), req);
+
+            assertThat(r.chainCalled()).isTrue();
+            assertThat(((User) auth().getPrincipal()).getEmail()).isEqualTo(EMAIL);
+            verify(userDetailsService, never()).loadUserByUsername("admin@deutschflow.app");
+        }
+
+        @Test
+        @DisplayName("thẻ mở khoá quay/chụp của Owner (typ=owner_capture) bị từ chối nếu cố dùng làm API credential")
+        void ownerCaptureTokenRejectedAsApiCredential() throws Exception {
+            String ownerPass = jwtService.generateOwnerCaptureToken("owner@deutschflow.app", 1L);
+
+            Result r = run(filter(false), bearer(ownerPass));
+
+            assertThat(r.response().getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
+            assertThat(r.chainCalled()).isFalse();
+            assertThat(auth()).isNull();
+        }
+    }
 }

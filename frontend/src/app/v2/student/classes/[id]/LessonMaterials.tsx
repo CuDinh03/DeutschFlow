@@ -13,6 +13,10 @@ import { apiMessage } from '@/lib/api'
 import { fetchLessonMaterials, fetchLessonMaterialUrl } from '@/lib/studentClassesApi'
 import type { Material, MaterialKind } from '@/lib/materialApi'
 import { GaGlyph } from '@/components/ui-v2'
+import {
+  StudentProtectedMaterialModal,
+  canPreviewInlineProtected,
+} from '@/components/security/StudentProtectedMaterialModal'
 
 const KIND_ICON: Record<MaterialKind, typeof FileText> = {
   PDF: FileText, DOCX: FileText, PPTX: FileText, OTHER: FileText,
@@ -34,6 +38,7 @@ export function LessonMaterials({ lessonId }: { lessonId: number }) {
   const [loading, setLoading] = useState(false)
   const [items, setItems] = useState<Material[]>([])
   const [opening, setOpening] = useState<number | null>(null)
+  const [previewState, setPreviewState] = useState<{ material: Material; url: string } | null>(null)
 
   const toggle = async () => {
     const next = !open
@@ -58,7 +63,11 @@ export function LessonMaterials({ lessonId }: { lessonId: number }) {
     setOpening(m.id)
     try {
       const fresh = await fetchLessonMaterialUrl(lessonId, m.id)
-      window.open(fresh, '_blank', 'noopener,noreferrer')
+      if (canPreviewInlineProtected(m.kind)) {
+        setPreviewState({ material: m, url: fresh })
+      } else {
+        window.open(fresh, '_blank', 'noopener,noreferrer')
+      }
     } catch (e) {
       toast.error(apiMessage(e) || t('openError'))
     } finally {
@@ -112,6 +121,11 @@ export function LessonMaterials({ lessonId }: { lessonId: number }) {
           )}
         </div>
       )}
+      <StudentProtectedMaterialModal
+        material={previewState?.material ?? null}
+        resolvedUrl={previewState?.url ?? null}
+        onClose={() => setPreviewState(null)}
+      />
     </div>
   )
 }

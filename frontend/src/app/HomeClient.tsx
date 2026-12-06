@@ -6,6 +6,7 @@ import api from '@/lib/api'
 import { getAccessToken, clearTokens } from '@/lib/authSession'
 import { homeFor } from '@/lib/roleRouting'
 import { GaLanding } from '@/components/landing-v2/GaLanding'
+import type { OccupationDetail, OccupationSummary } from '@/lib/occupationTypes'
 
 /**
  * HomeClient — renders the marketing landing for web visitors and owns the
@@ -25,7 +26,13 @@ import { GaLanding } from '@/components/landing-v2/GaLanding'
  * GaLanding renders deterministically, so it is server-rendered (no blank-flash
  * guard) — good for SEO and first paint; the redirect above fires after hydration.
  */
-export default function HomeClient() {
+export default function HomeClient({
+  initialOccupations = null,
+  initialOccupationDetail = null,
+}: {
+  initialOccupations?: OccupationSummary[] | null
+  initialOccupationDetail?: OccupationDetail | null
+} = {}) {
   const router = useRouter()
 
   useEffect(() => {
@@ -37,5 +44,10 @@ export default function HomeClient() {
     }
   }, [router])
 
-  return <GaLanding />
+  return (
+    <GaLanding
+      initialOccupations={initialOccupations}
+      initialOccupationDetail={initialOccupationDetail}
+    />
+  )
 }
