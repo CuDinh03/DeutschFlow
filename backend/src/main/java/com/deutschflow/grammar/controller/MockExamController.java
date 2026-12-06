@@ -75,6 +75,7 @@ public class MockExamController {
     @Autowired private com.deutschflow.grammar.service.ExamBudgetService budgetService;
     // 07/11/2026: dừng giữa chừng + chốt lười lượt quá hạn — cùng idiom tiêm riêng
     @Autowired private MockExamStopService stopService;
+    @Autowired(required = false) private com.deutschflow.grammar.service.ExamAntiScrapingService antiScrapingService;
 
     public MockExamController(JdbcTemplate jdbcTemplate, ExamScoringService scoringService,
                                ExamGenerationService generationService,
@@ -137,6 +138,9 @@ public class MockExamController {
         long uid = userId(principal);
         packService.assertExamUnlocked(uid, examId);
         packService.assertExamReviewed(examId);
+        if (antiScrapingService != null) {
+            antiScrapingService.checkExamAccess(uid, examId, principal);
+        }
 
         // Lượt quá giờ khi người học vắng mặt: chốt "Dừng giữa chừng" theo nháp đã lưu rồi mở lượt mới,
         // thay vì trả lượt cũ về với 0 giây để client tự nộp cả đề (Teil chưa làm tính 0).
@@ -196,7 +200,7 @@ public class MockExamController {
                 attemptRow.get("exam_id") != null ? ((Number) attemptRow.get("exam_id")).longValue() : null,
                 startedAt,
                 (String) attemptRow.get("status"),
-                questionSanitizer.stripAnswerKey((String) examDetails.get("sections_json")),
+                questionSanitizer.stripAnswerKey((String) examDetails.get("sections_json"), uid),
                 timeLimitMinutes,
                 now,
                 deadlineAt,
@@ -266,16 +270,20 @@ public class MockExamController {
             @PathVariable long examId,
             @AuthenticationPrincipal UserDetails principal) {
         // Đây là đường phát NỘI DUNG đề — phải qua cổng gói y như catalog bộ đề.
-        packService.assertExamUnlocked(userId(principal), examId);
+        long uid = userId(principal);
+        packService.assertExamUnlocked(uid, examId);
         packService.assertExamReviewed(examId);
+        if (antiScrapingService != null) {
+            antiScrapingService.checkExamAccess(uid, examId, principal);
+        }
         try {
             var row = jdbcTemplate.queryForMap("""
                 SELECT sections_json::text AS sections_json
                 FROM mock_exams WHERE id = ?
                 """, examId);
-            // Strip the answer key before serving — same reason as /start.
+            // Strip the answer key + embed per-user zero-width forensic canary before serving.
             return ResponseEntity.ok(new ExamQuestionsDto(
-                    questionSanitizer.stripAnswerKey((String) row.get("sections_json"))));
+                    questionSanitizer.stripAnswerKey((String) row.get("sections_json"), uid)));
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }

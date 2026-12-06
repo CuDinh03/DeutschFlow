@@ -96,18 +96,28 @@ export function GaLogo({
       <GaBrandMark size={size} tone={tone} />
       {!markOnly && (
         <span className="inline-flex flex-col">
-          <span
-            className={cn('leading-none', inkClass)}
-            style={{
-              fontFamily: 'var(--ga-ui, system-ui, -apple-system, sans-serif)',
-              fontSize: `calc(${logoSize(size)} * 0.54)`,
-              letterSpacing: '-0.025em',
-            }}
+          <svg
+            role="img"
+            aria-label="myDeutschFlow"
+            viewBox="0 0 156 26"
+            className={cn('block w-auto shrink-0 overflow-visible', inkClass)}
+            style={{ height: `calc(${logoSize(size)} * 0.68)` }}
           >
-            <span style={{ fontWeight: 400 }}>my</span>
-            <span style={{ fontWeight: 800 }}>Deutsch</span>
-            <span style={{ fontWeight: 800, color: 'var(--ga-brand-red)' }}>Flow</span>
-          </span>
+            <text
+              x="0"
+              y="20.5"
+              fill="currentColor"
+              style={{
+                fontFamily: 'var(--ga-ui, system-ui, -apple-system, sans-serif)',
+                fontSize: '21px',
+                letterSpacing: '-0.025em',
+              }}
+            >
+              <tspan style={{ fontWeight: 400 }}>my</tspan>
+              <tspan style={{ fontWeight: 800 }}>Deutsch</tspan>
+              <tspan style={{ fontWeight: 800, fill: 'var(--ga-brand-red)', color: 'var(--ga-brand-red)' }}>Flow</tspan>
+            </text>
+          </svg>
           {showTagline && (
             <span
               aria-hidden="true"

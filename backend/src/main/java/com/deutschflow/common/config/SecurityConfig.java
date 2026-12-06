@@ -1,5 +1,6 @@
 package com.deutschflow.common.config;
 
+import com.deutschflow.common.security.CookieCsrfOriginFilter;
 import com.deutschflow.common.security.JwtAuthFilter;
 import com.deutschflow.common.security.MaintenanceModeFilter;
 import com.deutschflow.common.security.PrometheusScrapeTokenFilter;
@@ -42,6 +43,7 @@ public class SecurityConfig {
     private final Environment environment;
     private final SecurityExceptionLoggingHandler securityExceptionLoggingHandler;
     private final com.deutschflow.admin.support.SupportSessionReadOnlyFilter supportSessionReadOnlyFilter;
+    private final CookieCsrfOriginFilter cookieCsrfOriginFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -172,6 +174,7 @@ public class SecurityConfig {
                 // Scrape-token filter đứng TRƯỚC jwt filter: set auth ROLE_PROMETHEUS xong thì
                 // JwtAuthFilter thấy "already set" và bỏ qua (token tĩnh không phải JWT).
                 .addFilterBefore(prometheusScrapeTokenFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(cookieCsrfOriginFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 // Bảo trì đứng SAU jwt filter (đọc được role → admin bypass) và TRƯỚC
                 // authorization: user thường nhận 503 MAINTENANCE thay vì lời từ chối quyền.

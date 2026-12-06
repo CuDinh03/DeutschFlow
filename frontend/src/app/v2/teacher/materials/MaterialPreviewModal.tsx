@@ -97,9 +97,10 @@ function PreviewBody({
   const { mode, url } = preview
 
   if (mode === 'PDF' && url) {
+    const cleanPdfUrl = `${url.split('#')[0]}#toolbar=0&navpanes=0&scrollbar=1`
     return (
       <iframe
-        src={url}
+        src={cleanPdfUrl}
         title={t('previewOf', { title })}
         className="h-[68vh] w-full rounded-ga border border-ga-line bg-ga-surface"
       />
@@ -108,15 +109,15 @@ function PreviewBody({
 
   if (mode === 'IMAGE' && url) {
     // eslint-disable-next-line @next/next/no-img-element -- presigned S3 URL, not an optimizable static asset
-    return <img src={url} alt={title} className="mx-auto max-h-[68vh] w-auto max-w-full rounded-ga" />
+    return <img src={url} alt={title} draggable={false} className="mx-auto max-h-[68vh] w-auto max-w-full select-none rounded-ga" />
   }
 
   if (mode === 'AUDIO' && url) {
-    return <audio src={url} controls className="w-full" />
+    return <audio src={url} controls controlsList="nodownload" className="w-full" />
   }
 
   if (mode === 'VIDEO' && url) {
-    return <video src={url} controls className="max-h-[68vh] w-full rounded-ga bg-black" />
+    return <video src={url} controls controlsList="nodownload" disablePictureInPicture className="max-h-[68vh] w-full rounded-ga bg-black" />
   }
 
   if (mode === 'LINK' && url) {

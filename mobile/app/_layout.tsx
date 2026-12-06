@@ -38,6 +38,7 @@ import { initDeviceIntegrity } from '@/lib/deviceIntegrity'
 import { ThemeProvider, useTheme } from '@/lib/theme'
 import { SplashAnimated } from '@/components/SplashAnimated'
 import { MaintenanceOverlay } from '@/components/MaintenanceOverlay'
+import { AppPrivacyShield } from '@/components/AppPrivacyShield'
 import { useMaintenanceStore } from '@/stores/useMaintenanceStore'
 import { AiConsentHost } from '@/components/AiConsentSheet'
 import { MinorAudioBlockedHost } from '@/components/MinorAudioBlockedSheet'
@@ -240,6 +241,7 @@ function RootLayout() {
       {/* Màn chặn bảo trì — sibling absolute-fill (zIndex 900) như splash (999), nên splash
           thắng lúc khởi động, còn overlay hiện khi bảo trì đang bật. KHÔNG router.replace. */}
       <MaintenanceOverlay />
+      <AppPrivacyShield />
       {splashDone ? null : <SplashAnimated ready={appReady} onDone={() => setSplashDone(true)} />}
     </GestureHandlerRootView>
   )

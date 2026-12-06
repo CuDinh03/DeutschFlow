@@ -1,6 +1,7 @@
 import api from './api'
 import { authFetch } from './authFetch'
 import { getAccessToken, isSupportMode, markSupportSessionEnded } from './authSession'
+import { isBearerToken } from './authCookieMeta'
 import type { PcmAudioFrame } from './pcmAudioQueue'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -552,7 +553,7 @@ export const aiSpeakingApi = {
     const token = getAccessToken()
     return api.post<{ transcript: string }>('/ai-speaking/transcribe', fd, {
       headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(isBearerToken(token) ? { Authorization: `Bearer ${token}` } : {}),
         // Ensure axios doesn't keep JSON content-type for multipart requests
         'Content-Type': undefined as unknown as string,
       },

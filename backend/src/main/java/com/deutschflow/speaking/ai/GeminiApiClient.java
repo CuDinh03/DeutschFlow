@@ -27,6 +27,8 @@ public class GeminiApiClient {
     private final String apiKey;
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.deutschflow.common.security.AiPiiRedactor piiRedactor = new com.deutschflow.common.security.AiPiiRedactor(true);
     private static final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=";
 
     public GeminiApiClient(
@@ -81,6 +83,9 @@ public class GeminiApiClient {
                 String decodedText = new String(
                         java.util.Base64.getDecoder().decode(base64Document),
                         java.nio.charset.StandardCharsets.UTF_8);
+                if (piiRedactor != null) {
+                    decodedText = piiRedactor.redact(decodedText);
+                }
                 Map<String, Object> docTextPart = new HashMap<>();
                 docTextPart.put("text", "\n\n--- TÀI LIỆU ---\n" + decodedText);
                 parts.add(docTextPart);

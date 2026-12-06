@@ -44,16 +44,28 @@ public class ExamQuestionSanitizer {
      *         JSON on failure.
      */
     public String stripAnswerKey(String sectionsJson) {
+        return stripAnswerKey(sectionsJson, null);
+    }
+
+    /**
+     * Lọc đáp án VÀ nhúng dấu vân tay vô hình (Zero-Width Canary 32-bit của {@code watermarkUserId})
+     * vào các trường văn bản câu hỏi / đề viết ({@code vorspann_de}, {@code question}, {@code prompt}).
+     *
+     * <p><b>Quan trọng:</b> TUYỆT ĐỐI không chèn ký tự vào {@code teil.context} để bảo toàn tuyệt đối
+     * chỉ số ký tự {@code [s, e]} của công cụ bút tô màu {@code PassageMarker} và {@code evidenceRanges}.
+     */
+    public String stripAnswerKey(String sectionsJson, Long watermarkUserId) {
         if (sectionsJson == null || sectionsJson.isBlank()) {
             return sectionsJson;
         }
         try {
             @SuppressWarnings("unchecked")
             Map<String, Object> root = om.readValue(sectionsJson, Map.class);
+            String canary = watermarkUserId != null && watermarkUserId > 0 ? encodeCanary(watermarkUserId) : null;
             if (root.get("sections") instanceof List<?> sections) {
                 for (Object section : sections) {
                     if (section instanceof Map<?, ?> s) {
-                        sanitizeSection(castMap(s));
+                        sanitizeSection(castMap(s), canary);
                     }
                 }
             }
@@ -64,7 +76,7 @@ public class ExamQuestionSanitizer {
         }
     }
 
-    private void sanitizeSection(Map<String, Object> section) {
+    private void sanitizeSection(Map<String, Object> section, String canary) {
         Object teileRaw = section.get("teile");
         Collection<Object> teile;
         if (teileRaw instanceof List<?> list) {
@@ -78,15 +90,25 @@ public class ExamQuestionSanitizer {
             if (!(teilObj instanceof Map<?, ?> teil)) {
                 continue;
             }
-            if (castMap(teil).get("items") instanceof List<?> items) {
+            Map<String, Object> teilMap = castMap(teil);
+            if (canary != null) {
+                stampFieldIfPresent(teilMap, "vorspann_de", canary);
+                stampFieldIfPresent(teilMap, "prompt", canary);
+            }
+            if (teilMap.get("items") instanceof List<?> items) {
                 for (Object itemObj : items) {
                     if (itemObj instanceof Map<?, ?> item) {
-                        sanitizeItem(castMap(item));
+                        Map<String, Object> itemMap = castMap(item);
+                        sanitizeItem(itemMap);
+                        if (canary != null) {
+                            stampFieldIfPresent(itemMap, "question", canary);
+                            stampFieldIfPresent(itemMap, "statement", canary);
+                        }
                     }
                 }
             }
             // telc A2 Schreiben Teil 1 (Xưởng đề, 10/11/2026): ô form mang đáp án — chỉ giữ tên ô cho học viên.
-            if (castMap(teil).get("form_fields") instanceof List<?> fields) {
+            if (teilMap.get("form_fields") instanceof List<?> fields) {
                 for (Object f : fields) {
                     if (f instanceof Map<?, ?> field) {
                         Map<String, Object> m = castMap(field);
@@ -94,6 +116,57 @@ public class ExamQuestionSanitizer {
                     }
                 }
             }
+        }
+    }
+
+    private static final char ZW_ZERO = '\u200B';
+    private static final char ZW_ONE = '\u200C';
+    private static final char ZW_GUARD = '\u2060';
+
+    /** Mã hóa userId (32-bit không dấu) thành chuỗi Zero-Width kẹp giữa hai ký tự canh ZW_GUARD. */
+    public static String encodeCanary(long userId) {
+        long val = userId & 0xFFFFFFFFL;
+        StringBuilder sb = new StringBuilder(34);
+        sb.append(ZW_GUARD);
+        for (int bit = 31; bit >= 0; bit--) {
+            sb.append(((val >>> bit) & 1L) == 1L ? ZW_ONE : ZW_ZERO);
+        }
+        sb.append(ZW_GUARD);
+        return sb.toString();
+    }
+
+    /** Giải mã ngược userId từ văn bản đề bị rò rỉ (trả null nếu không tìm thấy dấu vân tay hợp lệ). */
+    public static Long extractWatermarkUserId(String leakedText) {
+        if (leakedText == null) return null;
+        int start = leakedText.indexOf(ZW_GUARD);
+        while (start >= 0 && start + 33 < leakedText.length()) {
+            if (leakedText.charAt(start + 33) == ZW_GUARD) {
+                long acc = 0L;
+                boolean valid = true;
+                for (int i = 1; i <= 32; i++) {
+                    char c = leakedText.charAt(start + i);
+                    if (c == ZW_ONE) {
+                        acc = (acc << 1) | 1L;
+                    } else if (c == ZW_ZERO) {
+                        acc = (acc << 1);
+                    } else {
+                        valid = false;
+                        break;
+                    }
+                }
+                if (valid && acc > 0) return acc;
+            }
+            start = leakedText.indexOf(ZW_GUARD, start + 1);
+        }
+        return null;
+    }
+
+    private static void stampFieldIfPresent(Map<String, Object> map, String key, String canary) {
+        Object raw = map.get(key);
+        if (!(raw instanceof String str) || str.length() < 8 || str.indexOf(ZW_GUARD) >= 0) return;
+        int spaceIdx = str.indexOf(' ');
+        if (spaceIdx > 0 && spaceIdx < str.length() - 1) {
+            map.put(key, str.substring(0, spaceIdx) + canary + str.substring(spaceIdx));
         }
     }
 

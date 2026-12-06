@@ -28,7 +28,8 @@
       "^react-native-mmkv$": "<rootDir>/test/mocks/react-native-mmkv.ts",
       "^expo-constants$": "<rootDir>/test/mocks/expo-constants.ts",
       "^expo-crypto$": "<rootDir>/test/mocks/expo-crypto.ts",
-      "^expo-localization$": "<rootDir>/test/mocks/expo-localization.ts"
+      "^expo-localization$": "<rootDir>/test/mocks/expo-localization.ts",
+      "^expo-screen-capture$": "<rootDir>/test/mocks/expo-screen-capture.ts"
     },
     "testMatch": [
       "**/__tests__/**/*.test.ts",
@@ -73,6 +74,7 @@
     "expo-localization": "~17.0.9",
     "expo-notifications": "~0.32.17",
     "expo-router": "~6.0.24",
+    "expo-screen-capture": "~8.0.10",
     "expo-secure-store": "~15.0.8",
     "expo-speech": "~14.0.8",
     "expo-splash-screen": "~31.0.13",

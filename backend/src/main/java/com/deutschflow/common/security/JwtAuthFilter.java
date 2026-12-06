@@ -71,6 +71,7 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
+    public static final String AUTH_ACCESS_COOKIE = "auth_access";
     private static final String GUEST_SUBJECT_PREFIX = "guest:";
 
     /** Đường mà token ADMIN thiếu/hết hạn 2FA bị BỎ QUA (đi tiếp như chưa đăng nhập) thay vì 401. */
@@ -92,6 +93,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final boolean adminMfaEnforced;
     private final SupportSessionValidator supportSessionValidator;
     private final Duration adminMfaMaxAge;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private AccessTokenRevocationService accessTokenRevocationService;
+
+    void setAccessTokenRevocationService(AccessTokenRevocationService accessTokenRevocationService) {
+        this.accessTokenRevocationService = accessTokenRevocationService;
+    }
 
     // Eliminates 1 DB round-trip per authenticated request (S-2/B).
     // 60s TTL keeps staleness well below the JWT lifetime (15 min); stale role is already
@@ -173,30 +181,34 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String token = null;
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            // Ưu tiên Authorization: Bearer TRƯỚC cookie để:
+            // 1) App Mobile (Expo) hoạt động nguyên trạng;
+            // 2) Tab Phiên hỗ trợ chỉ-đọc (typ=support trong Bearer) KHÔNG bị cookie auth_access của ADMIN ghi đè!
             token = authHeader.substring(7);
         } else {
-            // SSE / EventSource auth — the browser API can't set custom headers.
-            // Preferred: one-time ?ticket= (S15) — opaque, single-use, ~60s TTL; safe even if logged.
-            // Chỉ đọc ticket trên GET tới endpoint SSE trong SseTicketEndpoints; method/đường dẫn khác mang
-            // ?ticket= → bỏ qua (không xác thực, không tiêu thụ) và đi tiếp như request không có credential.
-            // Kiểm đường dẫn TRƯỚC getParameter để không parse body form/multipart của request ghi.
-            String ticket = SseTicketEndpoints.accepts(request) ? request.getParameter("ticket") : null;
-            if (ticket != null && !ticket.isBlank()) {
-                Optional<String> subject = sseTicketService.consume(ticket);
-                if (subject.isPresent()
-                        && SecurityContextHolder.getContext().getAuthentication() == null
-                        && !authenticateRegisteredUser(subject.get(), request, response)) {
-                    return; // user no longer exists / disabled — 401 already sent
+            String cookieToken = extractAccessTokenCookie(request);
+            if (cookieToken != null && !cookieToken.isBlank()) {
+                token = cookieToken;
+            } else {
+                // SSE / EventSource auth — the browser API can't set custom headers.
+                // Preferred: one-time ?ticket= (S15) — opaque, single-use, ~60s TTL; safe even if logged.
+                // Chỉ đọc ticket trên GET tới endpoint SSE trong SseTicketEndpoints; method/đường dẫn khác mang
+                // ?ticket= → bỏ qua (không xác thực, không tiêu thụ) và đi tiếp như request không có credential.
+                // Kiểm đường dẫn TRƯỚC getParameter để không parse body form/multipart của request ghi.
+                String ticket = SseTicketEndpoints.accepts(request) ? request.getParameter("ticket") : null;
+                if (ticket != null && !ticket.isBlank()) {
+                    Optional<String> subject = sseTicketService.consume(ticket);
+                    if (subject.isPresent()
+                            && SecurityContextHolder.getContext().getAuthentication() == null
+                            && !authenticateRegisteredUser(subject.get(), request, response)) {
+                        return; // user no longer exists / disabled — 401 already sent
+                    }
+                    log.debug("[JwtAuthFilter] SSE ticket {} for {}",
+                            subject.isPresent() ? "accepted" : "rejected", requestUri);
+                    filterChain.doFilter(request, response);
+                    return;
                 }
-                log.debug("[JwtAuthFilter] SSE ticket {} for {}",
-                        subject.isPresent() ? "accepted" : "rejected", requestUri);
-                filterChain.doFilter(request, response);
-                return;
             }
-            // The legacy ?access_token=<JWT> query fallback was REMOVED here (S15b / P2-6): it leaked the
-            // bearer token into access/proxy logs, browser history, and the Referer header. All SSE clients
-            // now authenticate via the one-time ?ticket= above (EventSource) or fetch with an Authorization
-            // header. No Bearer header + no ticket → unauthenticated; protected routes 401 below.
         }
 
         if (token == null) {
@@ -237,6 +249,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (!isAcceptedTokenType(typ, guestSubject, claims)) {
             log.warn("[JwtAuthFilter] Từ chối token typ={} (guestSubject={}) trên {}", typ, guestSubject, requestUri);
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token type not accepted");
+            return;
+        }
+
+        if (accessTokenRevocationService != null && accessTokenRevocationService.isRevoked(claims)) {
+            log.info("[JwtAuthFilter] Bỏ qua access token đã bị thu hồi (jti={} sub={}) trên {}",
+                    claims.getId(), subject, requestUri);
+            filterChain.doFilter(request, response);
             return;
         }
 
@@ -478,5 +497,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User no longer exists");
             return false;
         }
+    }
+
+    private static String extractAccessTokenCookie(HttpServletRequest request) {
+        jakarta.servlet.http.Cookie[] cookies = request.getCookies();
+        if (cookies == null) return null;
+        for (jakarta.servlet.http.Cookie c : cookies) {
+            if (AUTH_ACCESS_COOKIE.equals(c.getName())) {
+                return c.getValue();
+            }
+        }
+        return null;
     }
 }

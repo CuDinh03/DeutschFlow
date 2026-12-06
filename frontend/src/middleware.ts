@@ -5,6 +5,7 @@ import { jwtVerify, decodeProtectedHeader, importSPKI, type JWTPayload } from 'j
 import { NextRequest, NextResponse } from 'next/server'
 import { mediaOrigins } from '../media-origins.mjs'
 import { safeNext } from '@/lib/safeNext'
+import { OWNER_CAPTURE_COOKIE, OWNER_CAPTURE_HEADER } from '@/lib/ownerCapture'
 import { LOCALE_HEADER, isLocalizedPublicPath, isVietnameseOnlyPublicPath, localizedHref, publicHref, slugPageFor, splitLocalePrefix } from '@/lib/publicLocale'
 
 type Role = 'STUDENT' | 'TEACHER' | 'MANAGER' | 'OWNER' | 'ADMIN'
@@ -183,6 +184,11 @@ async function verifySupportToken(token: string): Promise<VerifiedClaims | null>
   const role = normalizeRole(payload.role)
   if (!role || role === 'ADMIN') return null
   return { role, orgRole: normalizeOrgRole(payload.orgRole) }
+}
+
+async function verifyOwnerCaptureToken(token: string): Promise<boolean> {
+  const payload = await verifyJwt(token)
+  return Boolean(payload && payload.typ === 'owner_capture' && normalizeRole(payload.role) === 'ADMIN')
 }
 
 async function verifyJwt(token: string): Promise<JWTPayload | null> {
@@ -368,8 +374,29 @@ export async function middleware(request: NextRequest) {
   const redirectTo = (url: URL) => secure(NextResponse.redirect(url))
 
   // Ngôn ngữ theo URL cho trang công khai đã dịch (đợt 1 A+B+E, xem src/lib/publicLocale.ts).
-  // Header ngôn ngữ chỉ do middleware gắn — xoá bản khách tự gửi để URL luôn quyết định ngôn ngữ.
+  // Header ngôn ngữ & header quyền chụp/quay của chủ dự án chỉ do middleware gắn — xoá mọi bản khách tự gửi.
   requestHeaders.delete(LOCALE_HEADER)
+  requestHeaders.delete(OWNER_CAPTURE_HEADER)
+
+  // Xác minh chữ ký RS256/HS256 cho quyền chụp/quay duy nhất của Chủ dự án (ADMIN / SupportSession / df_owner_capture).
+  if (Boolean(process.env.JWT_SECRET || process.env.JWT_RSA_PUBLIC_KEY)) {
+    const ownerCookie = request.cookies.get(OWNER_CAPTURE_COOKIE)?.value
+    const rawAccess = request.cookies.get(AUTH_ACCESS_COOKIE)?.value
+    const rawSupport = request.cookies.get(AUTH_SUPPORT_COOKIE)?.value
+    let isOwner = false
+    if (ownerCookie && (await verifyOwnerCaptureToken(ownerCookie))) {
+      isOwner = true
+    } else if (rawAccess) {
+      const c = await verifyAccessToken(rawAccess)
+      if (c?.role === 'ADMIN') isOwner = true
+    }
+    if (!isOwner && rawSupport && (await verifySupportToken(rawSupport))) {
+      isOwner = true
+    }
+    if (isOwner) {
+      requestHeaders.set(OWNER_CAPTURE_HEADER, '1')
+    }
+  }
   const { locale: urlLocale, path: unprefixedPath } = splitLocalePrefix(pathname)
   // Trang mỗi ngôn ngữ một slug (đợt 3a): `/en/schools/` → render `/trung-tam/` bằng tiếng Anh.
   const slugPage = slugPageFor(urlLocale ?? 'vi', urlLocale ? unprefixedPath : pathname)
@@ -441,7 +468,10 @@ export async function middleware(request: NextRequest) {
     const v2Org = requiresOrg(v2Path)
     if (v2Required || v2Org) {
       const v2Access = request.cookies.get(AUTH_ACCESS_COOKIE)?.value
-      const hasV2Refresh = Boolean(request.cookies.get(AUTH_REFRESH_COOKIE)?.value)
+      const hasV2LoggedInMarker =
+        request.cookies.get('auth_logged_in')?.value === '1' &&
+        (!isUnder(v2Path, '/admin') || request.cookies.get('auth_role')?.value === 'ADMIN')
+      const hasV2Refresh = Boolean(request.cookies.get(AUTH_REFRESH_COOKIE)?.value) || hasV2LoggedInMarker
 
       // FAIL-SAFE anonymous bounce — runs BEFORE (and independently of) any token verification, so it
       // holds even when the edge verifier env (JWT_RSA_PUBLIC_KEY / JWT_SECRET) is ABSENT on Amplify.
@@ -568,7 +598,10 @@ export async function middleware(request: NextRequest) {
     // force a needless re-login. So only redirect when there is NO session at all (no refresh cookie);
     // otherwise let the request through so the client can restore the token. Role gating below still
     // applies once a valid access token is present; until then client guards + backend authz enforce.
-    const hasRefreshSession = Boolean(request.cookies.get(AUTH_REFRESH_COOKIE)?.value)
+    const hasLegacyLoggedInMarker =
+      request.cookies.get('auth_logged_in')?.value === '1' &&
+      (!isUnder(pathname, '/admin') || request.cookies.get('auth_role')?.value === 'ADMIN')
+    const hasRefreshSession = Boolean(request.cookies.get(AUTH_REFRESH_COOKIE)?.value) || hasLegacyLoggedInMarker
     if (hasRefreshSession) {
       return passThrough()
     }

@@ -1,10 +1,16 @@
 import * as React from 'react'
+import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale } from 'next-intl/server'
 import { GaShell } from '@/components/ui-v2'
 import { RoleAreaGuard } from '../RoleAreaGuard'
 import { OrgLicenseProvider } from '../OrgLicenseGate'
 import { messagesForV2Areas } from '@/i18n/pickV2Messages'
+
+export const metadata: Metadata = {
+  title: 'Giáo viên · myDeutschFlow',
+  robots: { index: false, follow: false },
+}
 
 /**
  * /v2/teacher — teacher role shell (sidebar + violet roleAccent via data-role).

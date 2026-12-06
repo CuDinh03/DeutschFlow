@@ -1,5 +1,6 @@
 import axios, { type AxiosError, type AxiosResponse } from 'axios'
 import { getAccessToken, getRefreshToken, setTokens, recordTokenRefresh, isNative, getPlatform, clearTokens, isSupportMode, markSupportSessionEnded } from '@/lib/authSession'
+import { isBearerToken, isCookieAccessTokenExpiring, shouldSkipProactiveRefreshForUrl } from '@/lib/authCookieMeta'
 import { toast } from 'sonner'
 import { useAuthRecoveryStore } from '@/stores/useAuthRecoveryStore'
 import { useMaintenanceStore } from '@/stores/useMaintenanceStore'
@@ -261,13 +262,25 @@ api.interceptors.response.use(
   }
 )
 
-// Attach access token + platform header automatically
-api.interceptors.request.use((config) => {
+// Proactive single-flight refresh (Zero 401) + attach access token / platform header automatically
+api.interceptors.request.use(async (config) => {
+  if (
+    !sessionInvalid &&
+    !isSupportMode() &&
+    !shouldSkipProactiveRefreshForUrl(config.url) &&
+    isCookieAccessTokenExpiring()
+  ) {
+    try {
+      await refreshAccessToken()
+    } catch {
+      // Lỗi thoáng qua khi làm mới chủ động: để request tiếp tục đi qua luồng xử lý chuẩn.
+    }
+  }
   const token = getAccessToken()
-  if (token) {
+  if (isBearerToken(token)) {
     config.headers.Authorization = `Bearer ${token}`
-    // A stored token means we are (re)authenticated — release the dead-session latch so a genuine
-    // future expiry can trigger a fresh refresh again. Cheap and idempotent, so run it every request.
+    // A real stored/memory token means we are (re)authenticated — release the dead-session latch so a genuine
+    // future expiry can trigger a fresh refresh again.
     sessionInvalid = false
   }
   config.headers['X-Request-Id'] = crypto.randomUUID()
@@ -403,7 +416,9 @@ api.interceptors.response.use(
         if (!accessToken) {
           return Promise.reject(error)
         }
-        original.headers.Authorization = `Bearer ${accessToken}`
+        if (isBearerToken(accessToken)) {
+          original.headers.Authorization = `Bearer ${accessToken}`
+        }
         return api(original)
       } catch {
         // Transient refresh failure — reject with the ORIGINAL 401 (the API call that started this),

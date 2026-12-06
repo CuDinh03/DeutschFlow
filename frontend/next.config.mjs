@@ -57,7 +57,7 @@ const securityHeaders = [
   // microphone=(self): mọi tính năng luyện nói web (exam, AI-speaking, weekly, phoneme…) cần
   // getUserMedia ở chính origin. `microphone=()` (03/06–25/08) đã CHẶN mic toàn site bất kể người
   // dùng cấp quyền gì — Permissions API trả denied vĩnh viễn. Vẫn cấm iframe bên thứ ba (self ≠ *).
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), browsing-topics=()' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()' },
   // COOP/CORP (2026-09-07): audited before adding — every window.open() in src passes
   // 'noopener,noreferrer', there is no OAuth/payment popup flow, and no third party
   // legitimately embeds our resources cross-origin, so same-origin is safe for both.
@@ -70,6 +70,7 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   trailingSlash: true,
 
   // Gói tự đủ cho container (frontend/Dockerfile chép .next/standalone; chạy `node server.js`).

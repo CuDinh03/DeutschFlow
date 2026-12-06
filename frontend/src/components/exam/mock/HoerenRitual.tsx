@@ -35,7 +35,7 @@ export function HoerenRitual({ onStart, onBack }: { onStart: () => void; onBack:
         role="dialog"
         aria-modal="false"
         aria-labelledby="ritual-title"
-        className="ga-ritual flex w-full max-w-[560px] flex-col items-center gap-3.5 bg-ga-ink px-6 py-10 text-center text-ga-card"
+        className="ga-ritual flex w-full max-w-[560px] flex-col items-center gap-3.5 rounded-ga-lg bg-ga-ink px-6 py-10 text-center text-ga-card shadow-ga-lg"
       >
         <GaGlyph icon={Headphones} tone="yellow" size="lg" />
         <h2 id="ritual-title" lang="de" className="font-ga-display text-ga-h1">Hörverstehen</h2>
@@ -65,14 +65,14 @@ export function HoerenRitual({ onStart, onBack }: { onStart: () => void; onBack:
             ref={btnRef}
             type="button"
             onClick={onStart}
-            className="ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-touch bg-ga-yellow px-5 text-ga-body font-semibold text-ga-ink hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-ga-ink"
+            className="ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-pill bg-ga-yellow px-6 text-ga-body font-semibold text-ga-ink hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-ga-ink"
           >
             <Play size={17} aria-hidden /> {t('startNow')}
           </button>
           <button
             type="button"
             onClick={onBack}
-            className="ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-touch border-[1.5px] border-white/40 px-5 text-ga-body font-semibold text-ga-card hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-yellow"
+            className="ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-pill border-[1.5px] border-white/40 px-5 text-ga-body font-semibold text-ga-card hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-yellow"
           >
             <ArrowLeft size={17} aria-hidden /> {t('review')}
           </button>

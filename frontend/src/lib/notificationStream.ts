@@ -1,6 +1,7 @@
 'use client'
 
 import { refreshAccessToken } from '@/lib/api'
+import { isBearerToken, isCookieAccessTokenExpiring } from '@/lib/authCookieMeta'
 import { getAccessToken, isSupportMode } from '@/lib/authSession'
 
 // SSE fetch must go directly to Spring Boot, not to the Next.js origin — a relative
@@ -143,9 +144,19 @@ export function subscribeNotificationUnread(
       const doFetch = (token: string | null) =>
         fetch(url, {
           method: 'GET',
-          headers: token ? { ...headers, Authorization: `Bearer ${token}` } : headers,
+          credentials: 'include',
+          headers: isBearerToken(token) ? { ...headers, Authorization: `Bearer ${token}` } : headers,
           signal: ctrl.signal,
         })
+
+      if (isCookieAccessTokenExpiring()) {
+        const refreshed = await refreshAccessToken()
+        if (refreshed === null) {
+          onError?.('unauthorized')
+          sessionDead = true
+          return
+        }
+      }
 
       let res = await doFetch(getAccessToken())
       if (res.status === 401) {

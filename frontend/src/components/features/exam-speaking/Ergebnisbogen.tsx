@@ -57,13 +57,13 @@ export function Ergebnisbogen({ sheet }: Props) {
   const passRuleText = sheet.passRuleMsg ? msgText(sheet.passRuleMsg) : sheet.passRule
   return (
     <section className="space-y-5" data-testid="ergebnisbogen">
-      <header className="rounded-ga border-2 border-ga-ink bg-ga-card p-5 shadow-[6px_6px_0_0_var(--ga-yellow)]">
+      <header className="rounded-ga-lg border border-ga-line bg-ga-card p-5 shadow-ga-md">
         <GaCap className="mb-1 block">
           {sheet.rubricRef.provider === 'GOETHE' ? 'Goethe-Zertifikat' : 'telc Deutsch'} {sheet.rubricRef.level} · {t('sheetCap')}
         </GaCap>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-ga-display text-[40px] font-semibold leading-none text-ga-ink" data-testid="result-total">
+            <p className="font-ga-display text-[40px] font-semibold leading-none tabular-nums text-ga-ink" data-testid="result-total">
               {fmt(sheet.total)}
               <span className="text-[18px] font-medium text-ga-muted"> / {fmt(sheet.maxPoints)}</span>
             </p>
@@ -98,10 +98,10 @@ export function Ergebnisbogen({ sheet }: Props) {
       </header>
 
       {sheet.parts.map((p) => (
-        <div key={p.teilNo} className="rounded-ga border border-ga-line bg-ga-card p-4" data-testid={`result-part-${p.teilNo}`}>
+        <div key={p.teilNo} className="rounded-ga-md border border-ga-line bg-ga-card p-4 shadow-ga-sm" data-testid={`result-part-${p.teilNo}`}>
           <div className="mb-2 flex items-center justify-between">
             <p className="font-ga-display text-[18px] font-medium text-ga-ink">{t('teil', { n: p.teilNo })}</p>
-            <p className="ga-ui text-[14px] font-semibold text-ga-ink">{fmt(p.points)} / {fmt(p.max)}</p>
+            <p className="ga-ui text-[14px] font-semibold tabular-nums text-ga-ink">{fmt(p.points)} / {fmt(p.max)}</p>
           </div>
           {p.zeroed && (
             <p className="ga-ui mb-2 inline-flex items-center gap-1.5 text-[12.5px] text-ga-red">
@@ -109,7 +109,7 @@ export function Ergebnisbogen({ sheet }: Props) {
             </p>
           )}
           {p.comment && (
-            <p className="ga-ui mb-2 rounded-ga bg-ga-surface px-3 py-2 text-[13px] italic text-ga-ink" data-testid={`part-comment-${p.teilNo}`}>
+            <p className="ga-ui mb-2 rounded-ga-sm bg-ga-side-active px-3 py-2 text-[13px] italic text-ga-ink" data-testid={`part-comment-${p.teilNo}`}>
               {p.comment}
             </p>
           )}
@@ -122,7 +122,7 @@ export function Ergebnisbogen({ sheet }: Props) {
       ))}
 
       {sheet.global.length > 0 && (
-        <div className="rounded-ga border border-ga-line bg-ga-card p-4" data-testid="result-global">
+        <div className="rounded-ga-md border border-ga-line bg-ga-card p-4 shadow-ga-sm" data-testid="result-global">
           <p className="font-ga-display mb-2 text-[18px] font-medium text-ga-ink">{t('global')}</p>
           <ul className="divide-y divide-ga-line">
             {sheet.global.map((c) => (
@@ -133,14 +133,14 @@ export function Ergebnisbogen({ sheet }: Props) {
       )}
 
       {sheet.errors.length > 0 && (
-        <div className="rounded-ga border border-ga-line bg-ga-card p-4">
+        <div className="rounded-ga-md border border-ga-line bg-ga-card p-4 shadow-ga-sm">
           <p className="font-ga-display mb-2 text-[18px] font-medium text-ga-ink">{t('errors', { n: sheet.errors.length })}</p>
-          <ul className="space-y-1.5">
+          <ul className="space-y-2">
             {sheet.errors.slice(0, 25).map((e, i) => (
-              <li key={i} className="ga-ui text-[13.5px]">
-                <span className="text-ga-red line-through">{e.original}</span>
+              <li key={i} className="ga-ui text-[13.5px] leading-relaxed">
+                <span lang="de" className="ga-fix-wrong">{e.original}</span>
                 <span className="mx-1.5 text-ga-muted">→</span>
-                <span className="font-semibold text-ga-green">{e.correction}</span>
+                <span lang="de" className="ga-fix-right font-semibold">{e.correction}</span>
                 <span className="ml-1.5 text-[11px] text-ga-muted">{getErrorSnippet(e.code, locale).title} · T{e.teilNo}</span>
               </li>
             ))}
@@ -155,7 +155,7 @@ export function Ergebnisbogen({ sheet }: Props) {
           ))}
         </ul>
       )}
-      <p className="ga-ui rounded-ga bg-ga-surface p-3 text-[12.5px] text-ga-muted" data-testid="result-disclaimer">
+      <p className="ga-ui rounded-ga-sm bg-ga-side-active p-3.5 text-[12.5px] text-ga-muted" data-testid="result-disclaimer">
         {t('disclaimer')}
       </p>
     </section>

@@ -15,9 +15,10 @@
 # mã hoá bằng CÙNG khoá công khai age rồi đẩy R2.
 # Khôi phục: age -d -i <khoá-bí-mật> secrets-<mốc>.tar.age | tar -xpf - -C /   (xem README.md).
 #
-# Xoay vòng trên R2: mặc định script tự xoá bản cũ hơn REMOTE_KEEP (cần token có quyền xoá).
-# Khi đã đặt lifecycle rule trên bucket và đổi sang token CHỈ GHI, đặt REMOTE_PRUNE=0 trong
-# backup.env — khi đó chiếm được VM cũng không xoá được bản off-site.
+# Xoay vòng trên R2: mặc định TẮT xoá từ máy chủ (REMOTE_PRUNE=0) theo nguyên tắc chống ransomware —
+# đặt Object Lifecycle Rule (30-90 ngày) trực tiếp trên Cloudflare R2 Dashboard và cấp token R2 CHỈ GHI
+# (không quyền Delete). Khi đó nếu VM bị chiếm quyền cũng không xoá được các bản sao lưu off-site.
+# Chỉ đặt REMOTE_PRUNE=1 trong backup.env khi chưa bật lifecycle rule trên bucket.
 # ============================================================
 set -euo pipefail
 umask 077
@@ -38,7 +39,7 @@ log() { echo "[$(date -u +%FT%TZ)] $*"; }
 
 [ -s "$ENV_DIR/backup-age.pub" ] || { log "thiếu $ENV_DIR/backup-age.pub"; exit 1; }
 set -a; . "$ENV_DIR/backup.env"; set +a
-REMOTE_PRUNE=${REMOTE_PRUNE:-1}
+REMOTE_PRUNE=${REMOTE_PRUNE:-0}
 mkdir -p "$LOCAL_DIR"
 
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)

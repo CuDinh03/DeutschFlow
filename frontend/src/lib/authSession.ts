@@ -1,17 +1,19 @@
 // Web-only auth session storage.
 //
 // Storage strategy (web):
-//   access token  → sessionStorage + a mirror cookie (auth_access) read by middleware
-//   refresh token → HttpOnly cookie set by the backend (never readable from JS)
-//
-// NOTE: The Capacitor native path (tokens in @capacitor/preferences — unencrypted
-// UserDefaults/SharedPreferences) was REMOVED here as part of retiring the legacy Capacitor
-// build (S20). The canonical native app is the Expo `mobile/` client, which stores tokens in
-// expo-secure-store (Keychain/Keystore) via its own mobile/lib/auth.ts. isNative()/getPlatform()
-// are kept as web-only stubs so existing callers (e.g. lib/api.ts) keep compiling.
+//   access token  → HttpOnly cookie `auth_access` set by backend (.mydeutschflow.com) + RAM-only closure mirror
+//   refresh token → HttpOnly cookie `refresh_token` set by backend (never readable from JS)
+//   expiry / role → non-sensitive cookies (`auth_exp`, `auth_logged_in`, `auth_role`, `auth_org_role`)
 
 import { clearOnboardingDraft } from './onboardingDraft'
 import { clearGuestSessionCache } from './guestSessionStore'
+import {
+  AUTH_EXP_COOKIE,
+  AUTH_LOGGED_IN_COOKIE,
+  COOKIE_SESSION_SENTINEL,
+  hasLoggedInCookie,
+  isBearerToken,
+} from './authCookieMeta'
 
 // ─── Storage keys ─────────────────────────────────────────────────────────────
 const ACCESS_TOKEN_KEY   = 'accessToken'
@@ -24,9 +26,13 @@ const AUTH_ROLE_COOKIE      = 'auth_role'
 // Org role (OWNER|ADMIN|TEACHER|STUDENT) is a SEPARATE claim from the global role. Mirrored to a
 // cookie alongside auth_role so the client can read it without decoding the JWT. Empty for B2C users.
 const AUTH_ORG_ROLE_COOKIE  = 'auth_org_role'
-const AUTH_LOGGED_IN_COOKIE = 'auth_logged_in'
 
 const TOKEN_REFRESH_INTERVAL_MS = 5 * 60 * 1000
+const SESSION_MARKER_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
+const DEFAULT_ACCESS_TTL_MS = 15 * 60 * 1000
+
+/** Access token chỉ giữ trong bộ nhớ closure của tab hiện tại — KHÔNG ghi xuống Web Storage hay document.cookie. */
+let memoryAccessToken: string | null = null
 
 /** Web build is never a native platform. Kept for backward-compat with existing callers. */
 export function isNative(): boolean {
@@ -146,6 +152,7 @@ export function getSupportSession(): SupportSessionInfo | null {
  */
 export function startSupportSession(token: string, info: SupportSessionInfo): void {
   if (typeof window === 'undefined') return
+  memoryAccessToken = null
   sessionStorage.removeItem(ACCESS_TOKEN_KEY)
   sessionStorage.setItem(SUPPORT_TOKEN_KEY, token)
   sessionStorage.setItem(SUPPORT_SESSION_KEY, JSON.stringify({ ...info, ended: false }))
@@ -178,12 +185,19 @@ function setSupportCookie(value: string, maxAgeSeconds: number): void {
   document.cookie = cookieStr
 }
 
-/** Read the stored access token. Returns null if not signed in. */
+/**
+ * Read the active access token (or cookie-session sentinel when authenticated via HttpOnly `auth_access`
+ * in a newly opened/reloaded tab). Returns null if not signed in.
+ */
 export function getAccessToken(): string | null {
   if (typeof window === 'undefined') return null
   // Chế độ hỗ trợ: CHỈ token support (null sau khi phiên kết thúc) — không bao giờ rơi về token khác.
   if (isSupportMode()) return sessionStorage.getItem(SUPPORT_TOKEN_KEY)
-  return sessionStorage.getItem(ACCESS_TOKEN_KEY) || localStorage.getItem(ACCESS_TOKEN_KEY)
+  if (memoryAccessToken) return memoryAccessToken
+  const legacyStored = sessionStorage.getItem(ACCESS_TOKEN_KEY) || localStorage.getItem(ACCESS_TOKEN_KEY)
+  if (legacyStored) return legacyStored
+  if (hasLoggedInCookie()) return COOKIE_SESSION_SENTINEL
+  return null
 }
 
 /** Refresh token lives in an HttpOnly cookie on web — never readable from JS. */
@@ -244,9 +258,21 @@ type AuthLikeResponse = {
   orgId?: number | null
 }
 
+function getExpMsFromToken(accessToken: string): number {
+  const payload = decodeJwtPayload(accessToken)
+  const expSeconds = typeof payload?.exp === 'number' ? payload.exp : Number(payload?.exp)
+  if (Number.isFinite(expSeconds) && expSeconds > 0) {
+    return Math.floor(expSeconds * 1000)
+  }
+  return Date.now() + DEFAULT_ACCESS_TTL_MS
+}
+
 /**
- * Persist tokens after login / token refresh.
- * Access token → sessionStorage + mirror cookie; refresh token → HttpOnly cookie (backend-set).
+ * Persist session state after login / token refresh.
+ * - Access token is kept ONLY in closure memory (`memoryAccessToken`) and in the backend-issued
+ *   `HttpOnly` `auth_access` cookie — NEVER written to `sessionStorage`, `localStorage`, or `document.cookie`.
+ * - Non-sensitive markers (`auth_exp`, `auth_logged_in`, `auth_role`, `auth_org_role`) let newly opened tabs
+ *   and proactive refresh work seamlessly with Zero 401.
  */
 export function setTokens(response: AuthLikeResponse): void {
   if (isSupportMode()) {
@@ -261,21 +287,32 @@ export function setTokens(response: AuthLikeResponse): void {
   const resolvedRole = normalizeRole(role) || getRoleFromToken(accessToken)
   // Prefer the explicit AuthResponse field; fall back to the JWT claim. '' for B2C / non-org users.
   const resolvedOrgRole = normalizeRole(orgRole) || getOrgRoleFromToken(accessToken)
+  const expMs = getExpMsFromToken(accessToken)
 
-  sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
-  localStorage.removeItem(ACCESS_TOKEN_KEY)
-  localStorage.removeItem(REFRESH_TOKEN_KEY)
-  sessionStorage.removeItem(REFRESH_TOKEN_KEY)
+  memoryAccessToken = accessToken
+  if (typeof window !== 'undefined') {
+    sessionStorage.removeItem(ACCESS_TOKEN_KEY)
+    localStorage.removeItem(ACCESS_TOKEN_KEY)
+    localStorage.removeItem(REFRESH_TOKEN_KEY)
+    sessionStorage.removeItem(REFRESH_TOKEN_KEY)
+  }
 
-  setCookie(AUTH_ACCESS_COOKIE, accessToken, null)
-  setCookie(AUTH_ROLE_COOKIE, resolvedRole, null)
-  setCookie(AUTH_ORG_ROLE_COOKIE, resolvedOrgRole, null)
-  setCookie(AUTH_LOGGED_IN_COOKIE, '1', null)
+  // Dọn cookie `auth_access` non-HttpOnly thế hệ cũ (nếu còn sót từ bản trước), tuyệt đối KHÔNG ghi JWT mới vào document.cookie.
+  if (readCookie(AUTH_ACCESS_COOKIE) !== null) {
+    setCookie(AUTH_ACCESS_COOKIE, '', 0)
+  }
+  setCookie(AUTH_EXP_COOKIE, String(expMs), SESSION_MARKER_MAX_AGE_SECONDS)
+  setCookie(AUTH_ROLE_COOKIE, resolvedRole, SESSION_MARKER_MAX_AGE_SECONDS)
+  setCookie(AUTH_ORG_ROLE_COOKIE, resolvedOrgRole, SESSION_MARKER_MAX_AGE_SECONDS)
+  setCookie(AUTH_LOGGED_IN_COOKIE, '1', SESSION_MARKER_MAX_AGE_SECONDS)
 }
 
 /** Remove all tokens from storage. */
 export function clearTokens(): void {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined') {
+    memoryAccessToken = null
+    return
+  }
 
   if (isSupportMode()) {
     // Tab hỗ trợ: chỉ bỏ token support. TUYỆT ĐỐI không đụng cookie auth_* — đó là phiên của tab admin
@@ -284,6 +321,7 @@ export function clearTokens(): void {
     return
   }
 
+  memoryAccessToken = null
   sessionStorage.removeItem(ACCESS_TOKEN_KEY)
   localStorage.removeItem(REFRESH_TOKEN_KEY)
   sessionStorage.removeItem(REFRESH_TOKEN_KEY)
@@ -297,6 +335,7 @@ export function clearTokens(): void {
   keysToRemove.forEach(k => sessionStorage.removeItem(k))
 
   setCookie(AUTH_ACCESS_COOKIE, '', 0)
+  setCookie(AUTH_EXP_COOKIE, '', 0)
   setCookie(AUTH_ROLE_COOKIE, '', 0)
   setCookie(AUTH_ORG_ROLE_COOKIE, '', 0)
   setCookie(AUTH_LOGGED_IN_COOKIE, '', 0)
@@ -311,10 +350,16 @@ export async function logout(): Promise<void> {
   try {
     const token = getAccessToken()
     if (token) {
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8080'
+      const backendUrl = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8080')
+        .replace(/\/+$/, '')
+        .replace(/\/api$/, '')
+      const headers: Record<string, string> = {}
+      if (isBearerToken(token)) {
+        headers.Authorization = `Bearer ${token}`
+      }
       await fetch(`${backendUrl}/api/auth/logout`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        headers,
         credentials: 'include',
         signal: AbortSignal.timeout(3000),
       })

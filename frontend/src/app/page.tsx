@@ -5,6 +5,7 @@ import { DEFAULT_PUBLIC_LOCALE, hreflangAlternates, isPublicLocale, localizedHre
 import { ogImage } from '@/lib/ogImage'
 import { absoluteUrl } from '@/lib/siteUrl'
 import { homeStructuredData, toJsonLd } from '@/lib/homeStructuredData'
+import { fetchOccupationDetail, fetchOccupations } from '@/lib/occupationServer'
 import { IOS_APP_ID } from '@/components/landing-v2/links'
 import HomeClient from './HomeClient'
 
@@ -58,10 +59,18 @@ export default async function HomePage() {
   const t = await getTranslations('v2.landing.meta')
   // Organization + SoftwareApplication (A1, 08/11/2026). Render ở server để có ngay trong HTML đầu.
   const appLd = toJsonLd(homeStructuredData(locale, t('description'), absoluteUrl(localizedHref(locale, '/'))))
+  const initialOccupations = await fetchOccupations()
+  const firstCode = initialOccupations?.[0]?.code
+  const initialOccupationDetail = firstCode
+    ? await fetchOccupationDetail(firstCode).catch(() => null)
+    : null
   return (
     <div className="ga-scope min-h-screen bg-ga-bg">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: appLd }} />
-      <HomeClient />
+      <HomeClient
+        initialOccupations={initialOccupations}
+        initialOccupationDetail={initialOccupationDetail}
+      />
     </div>
   )
 }

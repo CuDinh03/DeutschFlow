@@ -13,6 +13,7 @@ import { useMicPermission } from '@/hooks/useMicPermission'
 import type { BlueprintSummary } from '@/types/exam-speaking'
 import { ErrorBanner, LoadingState, useImmersiveChrome } from '@/components/ui-v2'
 import { OralMicCheckScreen } from '@/components/features/exam-speaking/OralMicCheckScreen'
+import { ContentProtectionBoundary } from '@/components/security/ContentProtectionBoundary'
 
 /** Khoá "đã qua màn Kiểm tra micro" theo tài khoản (dùng kho hướng dẫn đã xem). */
 const MIC_CHECKED_KEY = 'exam.oralMicCheck'
@@ -99,6 +100,7 @@ export default function OralEntryPage() {
   const providerName = entry?.provider === 'GOETHE' ? 'Goethe' : 'telc'
 
   return (
+    <ContentProtectionBoundary mode="strict" watermarkContext="Mündliche Prüfung">
     <div className="fixed inset-0 z-50 flex flex-col bg-ga-bg" data-testid="oral-entry">
       <header className="shrink-0 border-b border-ga-line bg-ga-card">
         <div className="flex min-h-14 items-center gap-2 px-2 py-1.5 lg:gap-3 lg:px-4">
@@ -139,5 +141,6 @@ export default function OralEntryPage() {
         )}
       </main>
     </div>
+    </ContentProtectionBoundary>
   )
 }

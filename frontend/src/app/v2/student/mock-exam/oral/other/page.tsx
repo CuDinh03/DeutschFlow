@@ -76,7 +76,7 @@ export default function V2ExamSpeakingCatalogPage() {
         title={t('title')}
         subtitle={`${t('subtitle')} · ${t('betaDesc')}`}
         right={
-          <a href={ORAL_DEFAULT_RETURN} className="ga-ui inline-flex min-h-[40px] items-center gap-1.5 rounded-ga border border-ga-line bg-ga-card px-4 py-2.5 text-ga-small font-semibold text-ga-ink hover:bg-ga-surface lg:min-h-0">
+          <a href={ORAL_DEFAULT_RETURN} className="ga-ui inline-flex min-h-[40px] items-center gap-1.5 rounded-ga-pill border border-ga-line bg-ga-card px-4 py-2.5 text-ga-small font-semibold text-ga-ink hover:bg-ga-surface lg:min-h-0">
             <ArrowLeft size={14} aria-hidden /> {t('back')}
           </a>
         }
@@ -105,8 +105,8 @@ export default function V2ExamSpeakingCatalogPage() {
                 type="button"
                 onClick={() => setLevel(lv)}
                 aria-pressed={level === lv}
-                className={`ga-ui min-h-[40px] rounded-ga border px-3.5 text-ga-small font-semibold transition-colors lg:min-h-[36px] ${
-                  level === lv ? 'border-ga-ink bg-ga-ink text-ga-bg' : 'border-ga-line bg-ga-card text-ga-ink hover:bg-ga-surface'
+                className={`ga-ui min-h-[40px] rounded-ga-pill border px-4 text-ga-small font-semibold transition-colors lg:min-h-[36px] ${
+                  level === lv ? 'border-ga-ink bg-ga-ink text-ga-bg shadow-ga-sm' : 'border-ga-line bg-ga-card text-ga-ink hover:bg-ga-surface'
                 }`}
                 data-testid={`level-${lv}`}
               >
@@ -123,7 +123,7 @@ export default function V2ExamSpeakingCatalogPage() {
           <ErrorBanner message={t('noBlueprint')} />
         ) : (
           <>
-            <div className="mb-[22px] flex flex-col items-start gap-4 bg-ga-ink p-5 text-ga-bg md:flex-row md:items-center md:justify-between lg:p-7">
+            <div className="mb-[22px] flex flex-col items-start gap-4 rounded-ga-lg bg-ga-ink p-5 text-ga-bg shadow-ga-md md:flex-row md:items-center md:justify-between lg:p-7">
               <div className="min-w-0">
                 <GaCap className="mb-2 block text-ga-subtle">{t('mockCap')} · <span data-testid="catalog-beta">{t('beta')}</span></GaCap>
                 <p className="font-ga-display text-ga-h2 lg:text-ga-h1">{blueprint.title}</p>
@@ -159,7 +159,7 @@ export default function V2ExamSpeakingCatalogPage() {
               {blueprint.parts.map((p) => (
                 <GaCard key={p.teilNo} className="flex h-full flex-col p-5">
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="grid h-10 w-10 place-items-center rounded-ga bg-ga-yellow-soft font-ga-display text-ga-h2 text-ga-ink">{p.teilNo}</span>
+                    <span className="grid h-10 w-10 place-items-center rounded-ga-sm bg-ga-yellow-soft font-ga-display text-ga-h2 text-ga-ink">{p.teilNo}</span>
                     <TkBadge tone="neutral">{Math.round(p.durationSec / 60)}′</TkBadge>
                   </div>
                   <p className="font-ga-display text-ga-h2 text-ga-ink">{p.title}</p>
@@ -177,7 +177,7 @@ export default function V2ExamSpeakingCatalogPage() {
             <a
               href={ORAL_WEAKNESS}
               data-testid="weakness-link"
-              className="mt-[22px] flex items-center justify-between gap-3 rounded-ga border border-ga-line bg-ga-card p-5 hover:bg-ga-surface"
+              className="mt-[22px] flex items-center justify-between gap-3 rounded-ga-md border border-ga-line bg-ga-card p-5 shadow-ga-sm transition-shadow hover:bg-ga-surface hover:shadow-ga-md"
             >
               <span className="flex min-w-0 items-center gap-3">
                 <GaGlyph icon={Target} size="md" tone="navy" />
@@ -194,7 +194,7 @@ export default function V2ExamSpeakingCatalogPage() {
         {results.length > 0 && (
           <section className="mt-8">
             <GaCap className="mb-3 block">{t('recentCap')}</GaCap>
-            <ul className="divide-y divide-ga-line rounded-ga border border-ga-line bg-ga-card">
+            <ul className="divide-y divide-ga-line overflow-hidden rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm">
               {results.map((r) => (
                 <li key={r.sessionId}>
                   <a href={oralSessionHref(r.sessionId, ORAL_OTHER)} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-ga-surface">

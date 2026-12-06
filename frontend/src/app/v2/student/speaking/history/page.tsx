@@ -123,7 +123,7 @@ function MessageBubble({ msg }: { msg: SessionMessage }) {
       )}
       <div className={`flex max-w-[80%] flex-col gap-1 ${isUser ? 'items-end' : 'items-start'}`}>
         <div
-          className={`ga-ui rounded-ga px-4 py-3 text-[14px] leading-relaxed break-words ${
+          className={`ga-ui rounded-ga-sm px-4 py-3 text-[14px] leading-relaxed break-words ${
             isUser ? 'bg-ga-ink text-ga-bg' : 'border border-ga-line bg-ga-card text-ga-ink'
           }`}
         >
@@ -132,7 +132,7 @@ function MessageBubble({ msg }: { msg: SessionMessage }) {
 
         {!isUser && msg.correction && (
           <div
-            className="ga-ui rounded-ga px-3 py-2 text-[12.5px]"
+            className="ga-ui rounded-ga-sm px-3 py-2 text-[12.5px]"
             style={{ background: 'var(--ga-orange-soft)', color: 'var(--ga-orange)' }}
           >
             <span className="font-bold">{t('correction')}</span>
@@ -141,7 +141,7 @@ function MessageBubble({ msg }: { msg: SessionMessage }) {
         )}
         {!isUser && msg.explanationVi && (
           <div
-            className="ga-ui rounded-ga px-3 py-2 text-[12.5px]"
+            className="ga-ui rounded-ga-sm px-3 py-2 text-[12.5px]"
             style={{ background: 'var(--ga-orange-soft)', color: 'var(--ga-orange)' }}
           >
             <span className="font-bold">{t('explanation')}</span>
@@ -167,7 +167,7 @@ function MessageBubble({ msg }: { msg: SessionMessage }) {
               return (
                 <div
                   key={i}
-                  className="ga-ui rounded-ga px-3 py-2 text-[12px]"
+                  className="ga-ui rounded-ga-sm px-3 py-2 text-[12px]"
                   style={{ background: tone.bg, color: tone.fg }}
                 >
                   <div className="mb-0.5 flex items-center gap-1.5">
@@ -265,7 +265,7 @@ export default function V2StudentSpeakingHistoryPage() {
         right={
           <a
             href={NEW_SESSION_HREF}
-            className="ga-ui inline-flex min-h-[40px] items-center gap-1.5 rounded-ga bg-ga-accent px-4 py-2.5 text-[13px] font-semibold text-ga-accent-ink transition-opacity hover:opacity-90 lg:min-h-0"
+            className="ga-ui inline-flex min-h-[40px] items-center gap-1.5 rounded-ga-pill bg-ga-yellow px-4 py-2.5 text-[13px] font-semibold text-ga-ink shadow-ga-sm transition-opacity hover:opacity-90 lg:min-h-0"
           >
             <Plus size={14} aria-hidden /> {t('startNew')}
           </a>
@@ -296,25 +296,25 @@ export default function V2StudentSpeakingHistoryPage() {
               ) : loadFailed ? (
                 <div
                   role="alert"
-                  className="rounded-ga border border-ga-line bg-ga-card px-4 py-16 text-center lg:px-0"
+                  className="rounded-ga-md border border-ga-line bg-ga-card px-4 py-16 text-center shadow-ga-sm lg:px-0"
                 >
                   <p className="font-ga-display text-[20px] font-medium text-ga-ink">{t('loadFailed')}</p>
                   <button
                     type="button"
                     onClick={() => setReloadKey((v) => v + 1)}
-                    className="ga-ui mt-5 inline-flex items-center gap-1.5 rounded-ga bg-ga-ink px-5 py-2.5 text-[13px] font-semibold text-ga-bg transition-opacity hover:opacity-90"
+                    className="ga-ui mt-5 inline-flex items-center gap-1.5 rounded-ga-pill bg-ga-ink px-5 py-2.5 text-[13px] font-semibold text-ga-bg shadow-ga-sm transition-opacity hover:opacity-90"
                   >
                     {t('retry')}
                   </button>
                 </div>
               ) : visibleSessions.length === 0 ? (
-                <div className="rounded-ga border border-ga-line bg-ga-card px-4 py-16 text-center lg:px-0">
+                <div className="rounded-ga-md border border-ga-line bg-ga-card px-4 py-16 text-center shadow-ga-sm lg:px-0">
                   <GaGlyph icon={Mic} size="lg" tone="plain" className="mx-auto mb-3" />
                   <p className="font-ga-display text-[20px] font-medium text-ga-ink">{t('noSessions')}</p>
                   <p className="ga-ui mt-2 text-[13px] text-ga-muted">{t('promptStart')}</p>
                   <a
                     href={NEW_SESSION_HREF}
-                    className="ga-ui mt-5 inline-flex items-center gap-1.5 rounded-ga bg-ga-ink px-5 py-2.5 text-[13px] font-semibold text-ga-bg transition-opacity hover:opacity-90"
+                    className="ga-ui mt-5 inline-flex items-center gap-1.5 rounded-ga-pill bg-ga-ink px-5 py-2.5 text-[13px] font-semibold text-ga-bg shadow-ga-sm transition-opacity hover:opacity-90"
                   >
                     {t('startNow')}
                   </a>
@@ -370,20 +370,20 @@ export default function V2StudentSpeakingHistoryPage() {
           ) : msgsFailed ? (
             <div
               role="alert"
-              className="rounded-ga border border-ga-line bg-ga-card px-4 py-14 text-center lg:px-0"
+              className="rounded-ga-md border border-ga-line bg-ga-card px-4 py-14 text-center shadow-ga-sm lg:px-0"
             >
               <GaGlyph icon={CircleAlert} size="lg" tone="red" className="mx-auto mb-3" />
               <p className="ga-ui text-[13.5px] text-ga-muted">{t('loadMessagesFailed')}</p>
               <button
                 type="button"
                 onClick={() => void openSession(selected)}
-                className="ga-ui mt-4 inline-flex items-center gap-1.5 rounded-ga border border-ga-line px-4 py-2 text-[13px] font-semibold text-ga-ink transition-colors hover:bg-ga-surface"
+                className="ga-ui mt-4 inline-flex items-center gap-1.5 rounded-ga-pill border border-ga-line px-4 py-2 text-[13px] font-semibold text-ga-ink transition-colors hover:bg-ga-surface"
               >
                 {t('retry')}
               </button>
             </div>
           ) : messages.length === 0 ? (
-            <div className="rounded-ga border border-ga-line bg-ga-card px-4 py-14 text-center lg:px-0">
+            <div className="rounded-ga-md border border-ga-line bg-ga-card px-4 py-14 text-center shadow-ga-sm lg:px-0">
               <GaGlyph icon={MessageSquare} size="lg" tone="plain" className="mx-auto mb-3" />
               <p className="ga-ui text-[13.5px] text-ga-muted">{t('noMessages')}</p>
             </div>

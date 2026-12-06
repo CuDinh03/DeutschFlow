@@ -57,7 +57,7 @@ export function PartialSummary({ result, info, teile, onOpen, examHref, hubHref 
         <h2 id="partial-teile" className="mb-3 font-ga-display text-ga-h2 text-ga-ink">
           {t('doneOf', { done: info.teileDone, total: info.teileTotal })}
         </h2>
-        <ul className="border-t border-ga-line">
+        <ul className="overflow-hidden rounded-ga-md border border-ga-line bg-ga-card px-3 py-1 shadow-ga-sm">
           {order.map((key) => {
             const x = byKey.get(key)
             const status = x?.status ?? 'NOT_ATTEMPTED'
@@ -108,14 +108,14 @@ export function PartialSummary({ result, info, teile, onOpen, examHref, hubHref 
         {examHref && (
           <Link
             href={examHref}
-            className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-touch bg-ga-yellow px-4 text-ga-body font-semibold text-ga-ink hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+            className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-pill bg-ga-yellow px-5 text-ga-body font-semibold text-ga-ink shadow-ga-sm hover:brightness-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
           >
             <RotateCcw size={16} aria-hidden /> {t('again')}
           </Link>
         )}
         <Link
           href={hubHref}
-          className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-touch border-[1.5px] border-ga-line-strong bg-ga-card px-4 text-ga-body font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+          className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-pill border-[1.5px] border-ga-line-strong bg-ga-card px-5 text-ga-body font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
         >
           {t('toHub')} <ArrowRight size={16} aria-hidden />
         </Link>

@@ -1,32 +1,92 @@
 import { useEffect } from 'react'
-import { AppState } from 'react-native'
+import { Alert, AppState, Platform } from 'react-native'
+import * as ScreenCapture from 'expo-screen-capture'
 
-// Screen-capture protection + app-switcher privacy — S13.
-//
-// `usePreventScreenCapture` is a GUARDED NO-OP until `expo-screen-capture` is installed (no native
-// import → Metro keeps bundling). `useAppBackgrounded` works today (React Native AppState, no dep).
+const GLOBAL_CAPTURE_KEY = 'df-global'
 
 /**
- * Block screenshots / screen recording while a sensitive screen is mounted.
- * Apply on screens showing PII or payment info (e.g. profile, settings, upgrade, exam).
- *
- * To ACTIVATE:
- *   1. `cd mobile && npx expo install expo-screen-capture`
- *   2. Add `import * as ScreenCapture from 'expo-screen-capture'` at the top.
- *   3. Uncomment the body below.
+ * Chỉ mở chụp/quay màn hình cho Owner:
+ * - Tài khoản vai trò `ADMIN`, HOẶC
+ * - Bản chạy phát triển cục bộ (`__DEV__`) khi Owner chủ động đặt `EXPO_PUBLIC_OWNER_ALLOW_CAPTURE=1` để chụp ảnh Simulator.
  */
-export function usePreventScreenCapture(): void {
-  useEffect(() => {
-    // --- ACTIVATE after install ---
-    // void ScreenCapture.preventScreenCaptureAsync()
-    // return () => { void ScreenCapture.allowScreenCaptureAsync() }
-  }, [])
+export function isOwnerCaptureBypass(role?: string | null): boolean {
+  if (String(role ?? '').trim().toUpperCase() === 'ADMIN') return true
+  const isDev = typeof __DEV__ !== 'undefined' && __DEV__
+  if (isDev && process.env.EXPO_PUBLIC_OWNER_ALLOW_CAPTURE === '1') return true
+  return false
 }
 
 /**
- * Fires `onChange(true)` when the app leaves the foreground (inactive/background) and
- * `onChange(false)` when it returns. Render an opaque overlay while hidden so app content is not
- * exposed in the OS app-switcher snapshot. Uses RN AppState — works without any extra dependency.
+ * Đồng bộ cờ bảo vệ chụp/quay màn hình mức hệ điều hành (Android `FLAG_SECURE` + iOS secure layer & App Switcher blur).
+ */
+export async function syncGlobalScreenProtection(ownerBypass: boolean): Promise<void> {
+  try {
+    const available = await ScreenCapture.isAvailableAsync()
+    if (!available) return
+
+    if (ownerBypass) {
+      await ScreenCapture.allowScreenCaptureAsync(GLOBAL_CAPTURE_KEY)
+      if (Platform.OS === 'ios') {
+        await ScreenCapture.disableAppSwitcherProtectionAsync()
+      }
+      return
+    }
+
+    await ScreenCapture.preventScreenCaptureAsync(GLOBAL_CAPTURE_KEY)
+    if (Platform.OS === 'ios') {
+      await ScreenCapture.enableAppSwitcherProtectionAsync(0.85)
+    }
+  } catch {
+    // Bỏ qua trên thiết bị/môi trường không hỗ trợ module native.
+  }
+}
+
+/**
+ * Khoá chụp và quay màn hình cho một màn cụ thể theo `key` riêng (phòng thủ nhiều lớp cho phòng thi).
+ */
+export function usePreventScreenCapture(key = 'df-screen', ownerBypass = false): void {
+  useEffect(() => {
+    if (ownerBypass) {
+      void ScreenCapture.allowScreenCaptureAsync(key).catch(() => undefined)
+      return
+    }
+    void ScreenCapture.preventScreenCaptureAsync(key).catch(() => undefined)
+    return () => {
+      void ScreenCapture.allowScreenCaptureAsync(key).catch(() => undefined)
+    }
+  }, [key, ownerBypass])
+}
+
+/**
+ * Lắng nghe thao tác chụp màn hình và hiện cảnh báo bản quyền đề thi (trừ Owner).
+ */
+export function useScreenshotAlert(ownerBypass = false): void {
+  useEffect(() => {
+    if (ownerBypass) return
+    let lastAlertAt = 0
+    let sub: { remove: () => void } | null = null
+    try {
+      sub = ScreenCapture.addScreenshotListener(() => {
+        const now = Date.now()
+        if (now - lastAlertAt < 2500) return
+        lastAlertAt = now
+        Alert.alert(
+          'Nội dung được bảo vệ',
+          'Đề thi và học liệu trên myDeutschFlow không cho phép chụp hoặc quay màn hình.',
+        )
+      })
+    } catch {
+      sub = null
+    }
+    return () => {
+      sub?.remove()
+    }
+  }, [ownerBypass])
+}
+
+/**
+ * Báo `onChange(true)` khi ứng dụng rời trạng thái `active` (`inactive` / `background`) để dựng màn che
+ * không cho ảnh chụp App Switcher lưu lại nội dung đề thi.
  */
 export function useAppBackgrounded(onChange: (hidden: boolean) => void): void {
   useEffect(() => {

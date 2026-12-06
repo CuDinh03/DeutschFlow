@@ -90,7 +90,7 @@ export function WritingResultView({ evaluation, text, points, wide }: Props) {
           ]}
         />
       </div>
-      <div lang="de" className="ga-ui whitespace-pre-wrap break-words border border-ga-line bg-ga-card px-4 py-4 text-ga-body-lg leading-[1.95] text-ga-ink">
+      <div lang="de" className="ga-ui whitespace-pre-wrap break-words rounded-ga-md border border-ga-line bg-ga-card px-5 py-4 text-ga-body-lg leading-[1.95] text-ga-ink shadow-ga-sm">
         {showModel
           ? evaluation.musterloesung
           : segments.map((s, i) => {
@@ -119,7 +119,7 @@ export function WritingResultView({ evaluation, text, points, wide }: Props) {
                   onClick={() => setCurrent(s.note)}
                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setCurrent(s.note))}
                   className={cn(
-                    'cursor-pointer rounded-ga px-0.5 text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
+                    'cursor-pointer rounded-ga-mark px-0.5 text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
                     on ? 'bg-ga-yellow' : 'bg-ga-yellow-soft shadow-[inset_0_-2px_0_var(--ga-yellow)]',
                   )}
                 >
@@ -139,19 +139,21 @@ export function WritingResultView({ evaluation, text, points, wide }: Props) {
         <span className="rounded-ga-pill bg-ga-navy-soft px-2.5 py-0.5 text-ga-caption font-semibold text-ga-navy">{t(`cat.${note.category}`)}</span>
         {note.kriterium && <span className="rounded-ga-pill bg-ga-side-active px-2.5 py-0.5 text-ga-caption font-semibold text-ga-muted">{t('criterionShort', { no: note.kriterium })}</span>}
       </div>
-      <div className="mb-2.5 rounded-ga-touch bg-ga-red-soft px-3.5 py-3">
+      <div className="mb-2.5 rounded-ga-sm bg-ga-red-soft px-3.5 py-3">
         <p className="text-ga-caption font-semibold uppercase tracking-wide text-ga-muted">{note.quote ? t('youWrote') : t('missingPart')}</p>
-        <p lang="de" className={cn('mt-1', note.quote && 'line-through decoration-ga-red')}>
+        <p lang="de" className={cn('mt-1', note.quote && 'ga-fix-wrong')}>
           {note.quote ?? (note.leitpunkt ? t('missingPointDesc', { p: labelForLogical(points, note.leitpunkt) ?? '' }) : t('missingDesc'))}
         </p>
       </div>
       {note.correction && (
-        <div className="mb-2.5 rounded-ga-touch bg-ga-green-soft px-3.5 py-3">
+        <div className="mb-2.5 rounded-ga-sm bg-ga-green-soft px-3.5 py-3">
           <p className="text-ga-caption font-semibold uppercase tracking-wide text-ga-muted">{t('shouldWrite')}</p>
-          <p lang="de" className="mt-1 font-semibold text-ga-ink">{note.correction}</p>
+          <p lang="de" className="mt-1 font-semibold text-ga-ink">
+            <span className="ga-fix-right">{note.correction}</span>
+          </p>
         </div>
       )}
-      <div className="mb-3 rounded-ga-touch border border-ga-line bg-ga-bg px-3.5 py-3">
+      <div className="mb-3 rounded-ga-sm border border-ga-line bg-ga-bg px-3.5 py-3">
         <p className="text-ga-caption font-semibold uppercase tracking-wide text-ga-muted">{t('why')}</p>
         <p className="mt-1 leading-relaxed text-ga-ink">{relabelLeitpunkte(note.whyVi, points)}</p>
         {note.ruleVi && (
@@ -183,7 +185,7 @@ export function WritingResultView({ evaluation, text, points, wide }: Props) {
         if (!row) return null
         const band = row.band ?? evaluation.bands?.[c.key] ?? null
         return (
-          <article key={c.key} className="ga-ui mb-2.5 border border-ga-line bg-ga-card px-4 py-3">
+          <article key={c.key} className="ga-ui mb-2.5 rounded-ga-md border border-ga-line bg-ga-card px-4 py-3.5 shadow-ga-sm">
             <div className="flex flex-wrap items-center gap-3">
               <h4 className="min-w-[12rem] flex-1 text-ga-body font-semibold text-ga-ink">
                 {c.no} · <span lang="de">{c.name}</span>
@@ -191,7 +193,7 @@ export function WritingResultView({ evaluation, text, points, wide }: Props) {
               </h4>
               <div className="flex gap-1" aria-label={t('bandIs', { band: band ?? '–' })}>
                 {BANDS.map((b) => (
-                  <span key={b} className={cn('grid h-7 w-7 place-items-center rounded-ga text-ga-caption font-semibold', b === band ? 'bg-ga-ink text-ga-card' : 'bg-ga-side-active text-ga-subtle')}>
+                  <span key={b} className={cn('grid h-7 w-7 place-items-center rounded-ga-xs text-ga-caption font-semibold', b === band ? 'bg-ga-ink text-ga-card' : 'bg-ga-side-active text-ga-subtle')}>
                     {b}
                   </span>
                 ))}
@@ -233,7 +235,7 @@ export function WritingResultView({ evaluation, text, points, wide }: Props) {
   )
 
   const overall = (
-    <details open={wide} className="ga-ui mt-3 rounded-ga-touch border border-ga-line bg-ga-card">
+    <details open={wide} className="ga-ui mt-3 rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm">
       <summary className="flex min-h-11 cursor-pointer list-none items-center px-3 text-ga-small font-semibold">{t('overall')}</summary>
       <div className="px-3 pb-3 text-ga-body">
         <p lang={lang} className="leading-relaxed text-ga-ink">{relabelLeitpunkte(lang === 'vi' ? evaluation.feedback_vi : evaluation.feedback_de, points)}</p>
@@ -256,7 +258,7 @@ export function WritingResultView({ evaluation, text, points, wide }: Props) {
   // Ô điểm (đợt (d)): /45 với thanh và vạch 60%, nhãn "Ước tính" vì AI chấm theo phiếu telc.
   const ok = evaluation.total >= ref
   const header = (
-    <div className="ga-ui mb-4 flex flex-col gap-2.5 border-y border-ga-line px-1 py-4">
+    <div className="ga-ui mb-4 flex flex-col gap-2.5 rounded-ga-md border border-ga-line bg-ga-card p-5 shadow-ga-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-ga-eyebrow uppercase text-ga-muted" lang="de">Schriftlicher Ausdruck</span>
         <div className="flex items-center gap-2">
@@ -315,7 +317,7 @@ function NavBtn({ onClick, children }: { onClick: () => void; children: React.Re
     <button
       type="button"
       onClick={onClick}
-      className="ga-ui inline-flex min-h-10 items-center gap-1 rounded-ga-touch border-[1.5px] border-ga-line-strong bg-ga-card px-3 text-ga-small font-semibold hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+      className="ga-ui inline-flex min-h-10 items-center gap-1 rounded-ga-pill border-[1.5px] border-ga-line-strong bg-ga-card px-3.5 text-ga-small font-semibold hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
     >
       {children}
     </button>
@@ -333,7 +335,7 @@ export function Seg({
 }) {
   if (options.length < 2) return null
   return (
-    <div className="ga-ui inline-flex overflow-hidden rounded-ga-touch border-[1.5px] border-ga-line-strong bg-ga-card">
+    <div className="ga-ui inline-flex rounded-ga-pill border border-ga-line bg-ga-side-active p-1">
       {options.map((o) => (
         <button
           key={o.value}
@@ -341,8 +343,8 @@ export function Seg({
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'min-h-10 whitespace-nowrap px-3 text-ga-small font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ga-focus',
-            value === o.value ? 'bg-ga-ink font-semibold text-ga-card' : 'text-ga-ink hover:bg-ga-side-active',
+            'min-h-8 whitespace-nowrap rounded-ga-pill px-3.5 text-ga-small font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
+            value === o.value ? 'bg-ga-ink font-semibold text-ga-card shadow-ga-sm' : 'text-ga-ink hover:bg-ga-card/60',
           )}
         >
           {o.label}

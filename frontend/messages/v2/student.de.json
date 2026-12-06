@@ -3464,6 +3464,40 @@
       "submitTitle": "Noch {n} Aufgaben ohne Antwort",
       "submitBody": "Wenn Sie {part} jetzt abgeben, zählen leere Aufgaben als falsch, und dieser Teil kann im Einstufungstest nicht wiederholt werden.",
       "submitConfirm": "Trotzdem abgeben"
+    },
+    "skillRunner": {
+      "tabTitle": "4-Fertigkeiten-Übungsset",
+      "tabsLabel": "Fertigkeit im Übungsset wählen",
+      "skill": {
+        "LESEN": "Lesen",
+        "HOEREN": "Hören",
+        "SPRECHEN": "Sprechen",
+        "SCHREIBEN": "Schreiben"
+      },
+      "readingPassage": "Lesetext",
+      "speakingSelfNote": "Sprechen ist Selbstübung ohne Benotung und ohne KI-Kontingent. Hören Sie das Beispiel, sprechen Sie nach und markieren Sie die Aufgabe.",
+      "listenAudio": "Deutsch anhören",
+      "showTranscript": "Transkript anzeigen",
+      "hideTranscript": "Transkript ausblenden",
+      "listenSample": "Beispiel anhören",
+      "markSpoken": "Als geübt markieren",
+      "spokenDone": "Geübt",
+      "reorderPlaceholder": "Wörter oben antippen oder ganzen Satz eingeben...",
+      "inputPlaceholder": "Antwort auf Deutsch eingeben...",
+      "showModel": "Musterlösung anzeigen (kein KI-Kontingent)",
+      "hideModel": "Musterlösung ausblenden",
+      "progressSummary": "{done}/{total} beantwortet · Bestehensgrenze: {threshold}%",
+      "submitAll": "Übungen abgeben",
+      "submitting": "Wird ausgewertet...",
+      "resultEyebrow": "Ergebnis des 4-Fertigkeiten-Sets",
+      "resultPassed": "Bestanden — Lektion abgeschlossen",
+      "resultNotPassed": "Unter {threshold}% — Sie können direkt wiederholen",
+      "resultFailed": "Abgabe fehlgeschlagen",
+      "passHint": "Abschluss vom Server gespeichert (mindestens {threshold}% bei bewerteten Aufgaben).",
+      "retryHint": "Erreichen Sie mindestens {threshold}% bei den bewerteten Aufgaben zum Abschließen.",
+      "selfPracticeTag": "Selbstübung",
+      "retryBtn": "Set wiederholen",
+      "extraAiPractice": "Zusätzliche KI-Übung"
     }
   }
 }

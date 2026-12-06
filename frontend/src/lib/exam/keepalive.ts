@@ -1,4 +1,5 @@
 import api from '@/lib/api'
+import { isBearerToken } from '@/lib/authCookieMeta'
 import { getAccessToken } from '@/lib/authSession'
 
 /**
@@ -13,7 +14,7 @@ export function sendKeepalive(method: 'PUT' | 'PATCH' | 'POST', path: string, bo
       method,
       keepalive: true,
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { 'Content-Type': 'application/json', ...(isBearerToken(token) ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(body),
     }).catch(() => undefined)
   } catch {

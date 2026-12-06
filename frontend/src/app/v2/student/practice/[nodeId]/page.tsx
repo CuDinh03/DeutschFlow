@@ -8,12 +8,6 @@ import {
   BookOpen,
   Check,
   ChevronRight,
-  Headphones,
-  Mic,
-  PenLine,
-  Sparkles,
-  Trophy,
-  type LucideIcon,
 } from 'lucide-react'
 import api from '@/lib/api'
 import { isAsyncJobAccepted, waitForAsyncJob } from '@/lib/asyncJob'
@@ -201,17 +195,16 @@ export default function V2StudentPracticeNodePage() {
             <>
               {/* Chưa có session nào → mời sinh cả 4 */}
               {!overview?.sessions?.length && (
-                <div className="rounded-ga border-2 border-dashed border-ga-border bg-ga-surface px-4 py-8 text-center sm:px-6 lg:py-10">
-                  <GaGlyph icon={Sparkles} size="lg" tone="yellow" className="mx-auto mb-3" />
+                <div className="rounded-ga-md border-2 border-dashed border-ga-border bg-ga-card px-4 py-8 text-center shadow-ga-sm sm:px-6 lg:py-10">
+                  <GaGlyph icon={BookOpen} size="lg" tone="yellow" className="mx-auto mb-3" />
                   <p className="font-ga-display text-[20px] font-medium text-ga-ink">{t('emptyTitle')}</p>
                   <p className="ga-ui mx-auto mt-2 max-w-sm text-[13.5px] text-ga-muted">{t('emptyDesc')}</p>
                   <button
                     type="button"
                     onClick={() => void handleTriggerAll()}
                     disabled={generating === 'ALL'}
-                    className="ga-ui mt-5 inline-flex min-h-10 items-center gap-2 rounded-ga bg-ga-accent px-5 py-2.5 text-[13.5px] font-semibold text-ga-accent-ink transition-opacity hover:opacity-90 disabled:opacity-50 lg:min-h-0"
+                    className="ga-ui mt-5 inline-flex min-h-11 items-center gap-2 rounded-ga-pill bg-ga-yellow px-6 py-2.5 text-[13.5px] font-semibold text-ga-ink shadow-ga-sm transition-opacity hover:opacity-90 disabled:opacity-50 lg:min-h-0"
                   >
-                    <Sparkles size={15} aria-hidden />
                     {generating === 'ALL' ? t('generating') : t('generateAll')}
                   </button>
                 </div>
@@ -256,8 +249,7 @@ export default function V2StudentPracticeNodePage() {
                             <span className="animate-pulse text-ga-muted">{t('generatingOne')}</span>
                           ) : session ? (
                             <>
-                              <span className="inline-flex items-center gap-1 font-semibold text-ga-muted">
-                                <Trophy size={12} aria-hidden />
+                              <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-ga-ink">
                                 {session.score_percent ?? '—'}%
                               </span>
                               <span className="text-ga-subtle">{t('generation', { n: session.generation })}</span>

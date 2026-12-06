@@ -148,78 +148,80 @@ function DiagnosticForm({ onStarted }: { onStarted: (v: DiagnosticView) => void 
 
   const label = 'ga-ui mb-1.5 block text-ga-small font-semibold text-ga-ink'
   const control =
-    'ga-ui min-h-11 w-full rounded-ga-touch border-[1.5px] bg-ga-card px-3 text-ga-body text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus'
+    'ga-ui min-h-11 w-full rounded-ga-sm border-[1.5px] bg-ga-card px-3.5 text-ga-body text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus'
 
   return (
-    <div className="mx-auto flex w-full max-w-[540px] flex-col gap-6 px-4 py-8">
-      <Glyph icon={Route} size="lg" />
-      <div>
-        <h1 className="font-ga-display text-ga-h1 text-ga-ink">{t('formTitle', { n: ABOUT_MINUTES })}</h1>
-        <p className="ga-ui mt-2 text-ga-body text-ga-muted">{t('formLead')}</p>
+    <div className="mx-auto w-full max-w-[560px] px-4 py-8 sm:px-6">
+      <div className="flex flex-col gap-6 rounded-ga-lg border border-ga-line bg-ga-card p-6 shadow-ga-md sm:p-8">
+        <Glyph icon={Route} size="lg" tone="yellow" />
+        <div>
+          <h1 className="font-ga-display text-ga-h1 text-ga-ink">{t('formTitle', { n: ABOUT_MINUTES })}</h1>
+          <p className="ga-ui mt-2 text-ga-body text-ga-muted">{t('formLead')}</p>
+        </div>
+        <ul className="ga-ui flex flex-wrap gap-2" aria-label={t('partsLabel')}>
+          {FORM_PARTS.map(([p, range]) => {
+            const Icon = PART_ICON[p]
+            return (
+              <li key={p} lang="de" className="inline-flex items-center gap-1.5 rounded-ga-pill border border-ga-line bg-ga-surface-2/70 px-3 py-1 text-ga-small text-ga-ink">
+                <Icon size={14} className="text-ga-navy" aria-hidden /> {range ? t('partRange', { part: t(`part.${p}`), range }) : t(`part.${p}`)}
+              </li>
+            )
+          })}
+        </ul>
+        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+          <div>
+            <span className={label}>{t('examLabel')}</span>
+            <p className="ga-ui min-h-11 rounded-ga-sm border border-ga-line bg-ga-surface-2 px-3.5 py-2.5 text-ga-body font-medium text-ga-ink">telc Deutsch B1</p>
+            <p className="ga-ui mt-1 text-ga-small text-ga-muted">{t('examHint')}</p>
+          </div>
+          <div>
+            <label htmlFor="diag-date" className={label}>{t('dateLabel')}</label>
+            <input
+              ref={dateRef}
+              id="diag-date"
+              type="date"
+              min={today}
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              aria-invalid={bad || undefined}
+              aria-describedby="diag-date-note"
+              className={cn(control, bad ? 'border-ga-red' : 'border-ga-line-strong')}
+            />
+            <p id="diag-date-note" className={cn('ga-ui mt-1 flex items-center gap-1.5 text-ga-small', bad ? 'text-ga-red' : 'text-ga-muted')} aria-live="polite">
+              {bad ? (
+                <>
+                  <CircleAlert size={14} aria-hidden /> {t('dateBad')}
+                </>
+              ) : days != null ? (
+                t('daysLeft', { n: days })
+              ) : (
+                t('dateEmpty')
+              )}
+            </p>
+          </div>
+          <div>
+            <label htmlFor="diag-min" className={label}>{t('minutesLabel')}</label>
+            <select id="diag-min" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className={cn(control, 'border-ga-line-strong')}>
+              {MINUTES.map((m) => (
+                <option key={m} value={m}>{t('minutes', { n: m })}</option>
+              ))}
+            </select>
+          </div>
+          {err && <ErrorBanner message={err} />}
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            <button
+              type="submit"
+              disabled={busy}
+              className="ga-btn-gleam group ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-pill bg-ga-ink px-6 text-ga-body font-semibold text-ga-card shadow-ga-sm transition-[transform,filter] duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2 disabled:opacity-50"
+            >
+              {t('start')} <ArrowRight size={17} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+            </button>
+            <Link href={HUB} className="ga-ui text-ga-small font-semibold text-ga-navy underline decoration-1 underline-offset-[3px]">
+              {t('skip')}
+            </Link>
+          </div>
+        </form>
       </div>
-      <ul className="ga-ui flex flex-wrap gap-2" aria-label={t('partsLabel')}>
-        {FORM_PARTS.map(([p, range]) => {
-          const Icon = PART_ICON[p]
-          return (
-            <li key={p} lang="de" className="inline-flex items-center gap-1.5 rounded-ga-pill border border-ga-line bg-ga-card px-3 py-1 text-ga-small text-ga-ink">
-              <Icon size={14} className="text-ga-navy" aria-hidden /> {range ? t('partRange', { part: t(`part.${p}`), range }) : t(`part.${p}`)}
-            </li>
-          )
-        })}
-      </ul>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <div>
-          <span className={label}>{t('examLabel')}</span>
-          <p className="ga-ui min-h-11 rounded-ga-touch border-[1.5px] border-ga-line bg-ga-side-active px-3 py-2.5 text-ga-body text-ga-ink">telc Deutsch B1</p>
-          <p className="ga-ui mt-1 text-ga-small text-ga-muted">{t('examHint')}</p>
-        </div>
-        <div>
-          <label htmlFor="diag-date" className={label}>{t('dateLabel')}</label>
-          <input
-            ref={dateRef}
-            id="diag-date"
-            type="date"
-            min={today}
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            aria-invalid={bad || undefined}
-            aria-describedby="diag-date-note"
-            className={cn(control, bad ? 'border-ga-red' : 'border-ga-line-strong')}
-          />
-          <p id="diag-date-note" className={cn('ga-ui mt-1 flex items-center gap-1.5 text-ga-small', bad ? 'text-ga-red' : 'text-ga-muted')} aria-live="polite">
-            {bad ? (
-              <>
-                <CircleAlert size={14} aria-hidden /> {t('dateBad')}
-              </>
-            ) : days != null ? (
-              t('daysLeft', { n: days })
-            ) : (
-              t('dateEmpty')
-            )}
-          </p>
-        </div>
-        <div>
-          <label htmlFor="diag-min" className={label}>{t('minutesLabel')}</label>
-          <select id="diag-min" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className={cn(control, 'border-ga-line-strong')}>
-            {MINUTES.map((m) => (
-              <option key={m} value={m}>{t('minutes', { n: m })}</option>
-            ))}
-          </select>
-        </div>
-        {err && <ErrorBanner message={err} />}
-        <div className="flex flex-wrap items-center gap-4">
-          <button
-            type="submit"
-            disabled={busy}
-            className="group ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-touch bg-ga-ink px-5 text-ga-body font-semibold text-ga-card transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2 disabled:opacity-50"
-          >
-            {t('start')} <ArrowRight size={17} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
-          </button>
-          <Link href={HUB} className="ga-ui text-ga-small font-semibold text-ga-navy underline decoration-1 underline-offset-[3px]">
-            {t('skip')}
-          </Link>
-        </div>
-      </form>
     </div>
   )
 }
@@ -486,7 +488,7 @@ function DiagnosticRun({
         type="button"
         disabled={busy || !part || (part === WRITING_KEY && wordCount(text) === 0)}
         onClick={requestNext}
-        className="ga-ui inline-flex min-h-11 items-center justify-center gap-1.5 rounded-ga-touch bg-ga-yellow px-4 text-ga-body font-semibold text-ga-ink hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus disabled:opacity-50"
+        className="ga-ui inline-flex min-h-11 items-center justify-center gap-1.5 rounded-ga-pill bg-ga-yellow px-5 text-ga-body font-semibold text-ga-ink shadow-ga-sm transition-[transform,opacity] duration-150 hover:opacity-95 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus disabled:opacity-50"
       >
         {label} <ArrowRight size={16} aria-hidden />
       </button>
@@ -537,22 +539,24 @@ function DiagnosticRun({
 function OralCard() {
   const t = useTranslations('v2.student.diagnostic')
   return (
-    <div className="mx-auto flex w-full max-w-[540px] flex-col gap-4 px-4 py-8">
-      <Glyph icon={Mic} size="lg" />
-      <h2 className="font-ga-display text-ga-h2 text-ga-ink">{t('oralTitle')}</h2>
-      <p className="ga-ui text-ga-body text-ga-muted">{t('oralBody')}</p>
-      <ul className="ga-ui space-y-1.5 text-ga-small text-ga-ink">
-        <li>{t('oralRule1')}</li>
-        <li>{t('oralRule2')}</li>
-        <li>{t('oralRule3')}</li>
-      </ul>
-      <Link
-        href={oralHref({ provider: 'TELC', level: 'B1' })}
-        className="group ga-ui inline-flex min-h-12 items-center gap-2 self-start rounded-ga-touch bg-ga-ink px-5 text-ga-body font-semibold text-ga-card transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2"
-      >
-        <Mic size={17} aria-hidden /> {t('oralCta')}
-      </Link>
-      <p className="ga-ui text-ga-small text-ga-muted">{t('oralBack')}</p>
+    <div className="mx-auto w-full max-w-[560px] px-4 py-8 sm:px-6">
+      <div className="flex flex-col gap-4 rounded-ga-lg border border-ga-line bg-ga-card p-6 shadow-ga-md sm:p-8">
+        <Glyph icon={Mic} size="lg" tone="yellow" />
+        <h2 className="font-ga-display text-ga-h2 text-ga-ink">{t('oralTitle')}</h2>
+        <p className="ga-ui text-ga-body text-ga-muted">{t('oralBody')}</p>
+        <ul className="ga-ui space-y-2 rounded-ga-sm bg-ga-surface-2/70 p-4 text-ga-small text-ga-ink">
+          <li>{t('oralRule1')}</li>
+          <li>{t('oralRule2')}</li>
+          <li>{t('oralRule3')}</li>
+        </ul>
+        <Link
+          href={oralHref({ provider: 'TELC', level: 'B1' })}
+          className="ga-btn-gleam group ga-ui inline-flex min-h-12 items-center gap-2 self-start rounded-ga-pill bg-ga-ink px-6 text-ga-body font-semibold text-ga-card shadow-ga-sm transition-[transform,filter] duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2"
+        >
+          <Mic size={17} aria-hidden /> {t('oralCta')}
+        </Link>
+        <p className="ga-ui text-ga-small text-ga-muted">{t('oralBack')}</p>
+      </div>
     </div>
   )
 }
@@ -580,11 +584,11 @@ function DiagnosticResult({ view, onRetake }: { view: DiagnosticView; onRetake: 
         {weakest ? t('resultTitle', { skill: th(`skill.${weakest.id}`) }) : t('resultTitlePlain')}
       </h1>
       {view.shortForm && <p className="ga-ui -mt-4 text-ga-body text-ga-muted">{t('shortFormNote')}</p>}
-      <div className="border-t border-ga-line">
+      <div className="overflow-hidden rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm">
         {rows.map((r) => {
           const status = statusOf(r.pct)
           return (
-            <div key={r.id} className="ga-ui grid min-h-16 grid-cols-[36px_minmax(0,1fr)_96px] items-center gap-x-3.5 gap-y-2 border-b border-ga-line px-1 py-3 sm:grid-cols-[36px_120px_minmax(0,1fr)_110px]">
+            <div key={r.id} className="ga-ui grid min-h-16 grid-cols-[36px_minmax(0,1fr)_96px] items-center gap-x-3.5 gap-y-2 border-b border-ga-line px-4 py-3.5 last:border-b-0 sm:grid-cols-[36px_128px_minmax(0,1fr)_110px] sm:px-5">
               <Glyph icon={PART_ICON[r.id]} />
               <span>
                 <span lang="de" className="block font-ga-display text-ga-h3 text-ga-ink">{th(`skill.${r.id}`)}</span>
@@ -599,19 +603,19 @@ function DiagnosticResult({ view, onRetake }: { view: DiagnosticView; onRetake: 
           )
         })}
       </div>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-4 border border-ga-line bg-ga-yellow-soft p-[18px] sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-6">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-4 rounded-ga-lg border border-ga-border-strong bg-ga-yellow-tint p-5 shadow-ga-md sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-6">
         <Glyph icon={CalendarDays} tone="yellow" size="lg" />
         <div className="min-w-0">
           <h2 className="font-ga-display text-ga-h2 text-ga-ink">
             {plan?.status === 'ACTIVE' && plan.totalWeeks ? t('planReady', { n: plan.totalWeeks }) : t('planReadyPlain')}
           </h2>
           {plan?.status === 'ACTIVE' && daily != null && (
-            <p className="ga-ui mt-1 text-ga-body text-ga-muted">{t('planMeta', { m: daily, k: mocks })}</p>
+            <p className="ga-ui mt-1 text-ga-body text-ga-ink-2">{t('planMeta', { m: daily, k: mocks })}</p>
           )}
         </div>
         <Link
           href={HUB}
-          className="group ga-ui col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-ga-touch bg-ga-ink px-5 text-ga-body font-semibold text-ga-card transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2 sm:col-span-1"
+          className="ga-btn-gleam group ga-ui col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-ga-pill bg-ga-ink px-6 text-ga-body font-semibold text-ga-card shadow-ga-sm transition-[transform,filter] duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2 sm:col-span-1"
         >
           {t('seeToday')} <ArrowRight size={17} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
         </Link>

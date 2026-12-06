@@ -18,6 +18,8 @@ public class AIModelService {
     private final RestTemplate restTemplate;
     private final String aiServerUrl;
     private final CircuitBreakers circuitBreakers;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.deutschflow.common.security.AiPiiRedactor piiRedactor = new com.deutschflow.common.security.AiPiiRedactor(true);
 
     public AIModelService(
             @Value("${app.ai.server-url:http://localhost:8000}") String aiServerUrl,
@@ -62,10 +64,11 @@ public class AIModelService {
         try {
             String url = aiServerUrl + "/generate";
             
+            String safeInput = (piiRedactor != null && input != null) ? piiRedactor.redact(input) : (input == null ? "" : input);
             // Request body
             Map<String, Object> requestBody = Map.of(
                 "instruction", instruction,
-                "input", input,
+                "input", safeInput,
                 "max_tokens", maxTokens,
                 "temperature", temperature,
                 "top_p", topP

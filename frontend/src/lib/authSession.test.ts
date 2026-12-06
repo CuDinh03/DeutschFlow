@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { logout, clearTokens } from '@/lib/authSession'
+import { logout, clearTokens, setTokens, getAccessToken } from '@/lib/authSession'
+import { COOKIE_SESSION_SENTINEL } from '@/lib/authCookieMeta'
 import { saveOnboardingDraft, readOnboardingDraft, type OnboardingDraft } from '@/lib/onboardingDraft'
 
 const DRAFT: OnboardingDraft = {
@@ -84,5 +85,47 @@ describe('clearTokens', () => {
     clearTokens()
 
     expect(readOnboardingDraft()).toEqual(DRAFT)
+  })
+})
+
+describe('HttpOnly auth_access hardening', () => {
+  it('setTokens KHÔNG ghi accessToken vào sessionStorage/localStorage và KHÔNG ghi auth_access vào document.cookie', () => {
+    const cookieWrites: string[] = []
+    Object.defineProperty(document, 'cookie', {
+      configurable: true,
+      get: () => '',
+      set: (v: string) => {
+        cookieWrites.push(v)
+      },
+    })
+
+    setTokens({ accessToken: 'header.payload.sig', role: 'STUDENT' })
+
+    expect(sessionStorage.getItem('accessToken')).toBeNull()
+    expect(localStorage.getItem('accessToken')).toBeNull()
+    expect(cookieWrites.some((c) => c.startsWith('auth_access='))).toBe(false)
+    expect(cookieWrites.some((c) => c.startsWith('auth_exp='))).toBe(true)
+    expect(cookieWrites.some((c) => c.startsWith('auth_logged_in=1'))).toBe(true)
+    expect(getAccessToken()).toBe('header.payload.sig')
+    clearTokens()
+  })
+
+  it('tab mới chỉ có cookie auth_logged_in=1 (token thật nằm ở HttpOnly): getAccessToken trả sentinel và logout gọi server không kèm Bearer giả', async () => {
+    clearTokens()
+    sessionStorage.clear()
+    Object.defineProperty(document, 'cookie', {
+      configurable: true,
+      get: () => 'auth_logged_in=1; auth_role=STUDENT',
+      set: () => {},
+    })
+
+    expect(getAccessToken()).toBe(COOKIE_SESSION_SENTINEL)
+
+    await logout()
+
+    expect(fetch).toHaveBeenCalledTimes(1)
+    const [, init] = vi.mocked(fetch).mock.calls[0]
+    expect(init?.credentials).toBe('include')
+    expect((init?.headers as Record<string, string>)?.Authorization).toBeUndefined()
   })
 })

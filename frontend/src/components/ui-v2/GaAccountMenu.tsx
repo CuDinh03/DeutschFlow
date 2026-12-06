@@ -57,7 +57,7 @@ export function GaAccountMenu({ role }: { role: RoleId }) {
           )}
         >
           {avatarUrl ? (
-            <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
+            <img src={avatarUrl} alt="" width={36} height={36} decoding="async" className="h-full w-full object-cover" />
           ) : (
             initials(displayName)
           )}
@@ -70,6 +70,9 @@ export function GaAccountMenu({ role }: { role: RoleId }) {
             <img
               src={avatarUrl}
               alt=""
+              width={36}
+              height={36}
+              decoding="async"
               className="h-9 w-9 shrink-0 rounded-ga-pill border border-ga-line object-cover"
             />
           )}

@@ -92,11 +92,17 @@ export function OccupationExplorer({
   startHref,
   onStart,
   onSelect,
+  initialCatalog = null,
+  initialDetail = null,
 }: {
   startHref: string
   /** Bấm nút vào phễu — trang chủ đo bằng `landing_cta_clicked`. */
   onStart: () => void
   onSelect?: (positionId: string) => void
+  /** Danh mục nghề đã nạp sẵn từ SSR (`occupationServer.ts`) để loại bỏ hoàn toàn CLS. */
+  initialCatalog?: OccupationSummary[] | null
+  /** Chi tiết nghề đầu tiên nạp sẵn từ SSR để khung kết quả đứng yên từ khung hình đầu. */
+  initialDetail?: OccupationDetail | null
 }) {
   const t = useTranslations('v2.landing.explorer')
   const tl = useTranslations('v2.landing')
@@ -108,16 +114,22 @@ export function OccupationExplorer({
   const [active, setActive] = React.useState(0)
   const [open, setOpen] = React.useState(false)
 
-  // Danh mục nghề từ backend; null = chưa có (đang tải hoặc lỗi) → chạy bằng dữ liệu tĩnh.
-  const [catalog, setCatalog] = React.useState<OccupationSummary[] | null>(null)
-  const [details, setDetails] = React.useState<Record<string, OccupationDetail | 'error'>>({})
+  // Danh mục nghề từ SSR hoặc backend; null = chưa có (đang tải hoặc lỗi) → chạy bằng dữ liệu tĩnh.
+  const [catalog, setCatalog] = React.useState<OccupationSummary[] | null>(() =>
+    initialCatalog && initialCatalog.length > 0 ? initialCatalog : null,
+  )
+  const [details, setDetails] = React.useState<Record<string, OccupationDetail | 'error'>>(() =>
+    initialDetail ? { [initialDetail.occupation.code]: initialDetail } : {},
+  )
+  const lastReadyDetailRef = React.useRef<OccupationDetail | undefined>(initialDetail ?? undefined)
   React.useEffect(() => {
+    if (initialCatalog && initialCatalog.length > 0) return
     let alive = true
     occupationApi.list()
       .then((list) => { if (alive && list.length) setCatalog(list) })
       .catch(() => { /* giữ dữ liệu tĩnh */ })
     return () => { alive = false }
-  }, [])
+  }, [initialCatalog])
 
   const remote = catalog !== null
   const choices: Choice[] = React.useMemo(() => (remote
@@ -146,6 +158,10 @@ export function OccupationExplorer({
 
   // Chi tiết nghề đang chọn (chỉ khi chạy bằng danh mục backend), giữ lại theo mã để bấm qua lại không tải lại.
   const selectedCode = remote ? selectedChoice?.key : undefined
+  const activeDetail = selectedCode ? details[selectedCode] : undefined
+  if (activeDetail && activeDetail !== 'error') {
+    lastReadyDetailRef.current = activeDetail
+  }
   React.useEffect(() => {
     if (!selectedCode || details[selectedCode]) return
     let alive = true
@@ -263,7 +279,7 @@ export function OccupationExplorer({
         </LayoutGroup>
       </LandingMotion>
 
-      <div aria-live="polite" className="mt-5 border-t border-ga-border pt-5">
+      <div aria-live="polite" className="mt-5 min-h-[244px] border-t border-ga-border pt-5">
         {noMatch ? (
           <div>
             <div className="mb-2 text-ga-h3 text-ga-ink">{t('noMatchTitle', { query: query.trim() })}</div>
@@ -275,6 +291,9 @@ export function OccupationExplorer({
         ) : remote && selectedCode ? (
           <RemoteResult
             detail={details[selectedCode]}
+            previousDetail={lastReadyDetailRef.current}
+            fallbackPosition={POSITIONS[0]}
+            initialCode={initialDetail?.occupation.code}
             locale={locale}
             startHref={startHref}
             onStart={onStart}
@@ -404,26 +423,34 @@ function StaticResult({ position, startHref, onStart }: { position: Position; st
   )
 }
 
-/** Kết quả từ chi tiết nghề công khai (đợt 2d). */
+/** Kết quả từ chi tiết nghề công khai (đợt 2d, đã vá co sập CLS khi chờ tải chi tiết). */
 function RemoteResult({
   detail,
+  previousDetail,
+  fallbackPosition,
+  initialCode,
   locale,
   startHref,
   onStart,
 }: {
   detail: OccupationDetail | 'error' | undefined
+  previousDetail?: OccupationDetail
+  fallbackPosition: Position
+  initialCode?: string
   locale: 'vi' | 'en' | 'de'
   startHref: string
   onStart: () => void
 }) {
   const t = useTranslations('v2.landing.explorer')
   const tl = useTranslations('v2.landing')
-  const ready = detail && detail !== 'error' ? detail : undefined
-  const burst = useTalkBurst(ready?.occupation.code)
-  // Bản backend chỉ hiện sau khi tải xong (không có trong HTML server), nên gõ ngay cả lần đầu.
-  const { shown, phase } = useTypewriter(ready?.sampleQuestions[0]?.questionDe ?? '', ready?.occupation.code, false)
+  const effective = detail && detail !== 'error' ? detail : !detail ? previousDetail : undefined
+  const isPending = !detail
+  const burst = useTalkBurst(effective?.occupation.code)
+  // Nghề đã có sẵn trong HTML từ SSR (initialCode) thì hiện đủ câu ngay như StaticResult để CLS = 0;
+  // khi người dùng đổi nghề hoặc chỉ mới tải xong ở phía client thì gõ câu hỏi số 1 như cũ.
+  const skipFirst = Boolean(initialCode && effective?.occupation.code === initialCode)
+  const { shown, phase } = useTypewriter(effective?.sampleQuestions[0]?.questionDe ?? '', effective?.occupation.code, skipFirst)
   const talking = burst || phase === 'typing'
-  if (!detail) return <p className="text-ga-body text-ga-muted">{t('loading')}</p>
   if (detail === 'error') {
     return (
       <GaBtn asChild variant="ink" size="md" className="w-full sm:w-auto">
@@ -431,14 +458,23 @@ function RemoteResult({
       </GaBtn>
     )
   }
-  const o = detail.occupation
-  const who = interviewerInfo(detail.personaCode)
-  const first = detail.sampleQuestions[0]
+  if (!effective) {
+    return (
+      <div className="opacity-70 transition-opacity">
+        <span className="sr-only">{t('loading')}</span>
+        <StaticResult position={fallbackPosition} startHref={startHref} onStart={onStart} />
+      </div>
+    )
+  }
+  const o = effective.occupation
+  const who = interviewerInfo(effective.personaCode)
+  const first = effective.sampleQuestions[0]
   const kind = first ? questionLabel(first.source, o.questionSet) : null
   return (
-    <div>
+    <div className={isPending ? 'opacity-65 transition-opacity' : undefined}>
+      {isPending && <span className="sr-only">{t('loading')}</span>}
       <div className="mb-4 flex items-center gap-4">
-        <InterviewerPortrait personaCode={detail.personaCode} className="w-[72px] shrink-0 sm:w-[84px]" tint={0.24} talking={talking} />
+        <InterviewerPortrait personaCode={effective.personaCode} className="w-[72px] shrink-0 sm:w-[84px]" tint={0.24} talking={talking} />
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap items-baseline gap-x-2">
             <span className="text-ga-h3 text-ga-ink">{o.nameDe}</span>
@@ -466,7 +502,7 @@ function RemoteResult({
         </div>
       )}
       <ResultFoot
-        more={detail.sampleQuestions.length - 1}
+        more={effective.sampleQuestions.length - 1}
         phase={phase}
         startHref={startHref}
         onStart={onStart}

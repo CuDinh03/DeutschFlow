@@ -227,7 +227,7 @@ export function SplitPanes({ source, answers, wide, sheetLabel, snapRequest, rev
         ref={answersRef}
         aria-label={answersLabel}
         className={cn(
-          'ga-autoscroll absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-[14px] border-t border-ga-line bg-ga-card px-3 pb-6 shadow-ga-drawer',
+          'ga-autoscroll absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-ga-sheet border-t border-ga-line bg-ga-card px-3 pb-6 shadow-ga-drawer',
           dragH == null && 'transition-[height] duration-[240ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
           sheetHidden && 'invisible', // cao 0 vẫn còn lề + viền ló ra dưới thanh công cụ
         )}
