@@ -254,11 +254,11 @@ public class AuthController {
         }
         com.deutschflow.user.service.SessionContext sessionCtx =
                 com.deutschflow.user.service.SessionContext.fromRequest(httpRequest, ip);
-        applyDeviceIdCookieIfWeb(sessionCtx, httpRequest, httpResponse);
         LoginResult result = withAuthBulkhead(() -> authService.login(request, sessionCtx));
         if (result instanceof LoginResult.MfaChallenge challenge) {
             return ResponseEntity.ok(challenge.challenge());
         }
+        applyDeviceIdCookieIfWeb(sessionCtx, httpRequest, httpResponse);
         if (result instanceof LoginResult.DeviceChallenge deviceChallenge) {
             return ResponseEntity.ok(deviceChallenge.challenge());
         }
