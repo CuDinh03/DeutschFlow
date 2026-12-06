@@ -61,6 +61,13 @@ public class JwtService {
      */
     public static final String TYP_OWNER_CAPTURE = "owner_capture";
     public static final long OWNER_CAPTURE_TTL_MS = 30L * 24L * 3_600_000L;
+    /** Token thử thách OTP xác minh thiết bị thứ 4+ trong 30 ngày — KHÔNG BAO GIỜ là access token. */
+    public static final String TYP_DEVICE_OTP = "device_otp";
+    public static final String DEVICE_OTP_SUBJECT_PREFIX = "devotp:";
+    public static final long DEVICE_OTP_TTL_MS = 10L * 60_000L;
+    /** Claim định danh thiết bị & khe phiên trên access token để khoá 1 thiết bị làm bài/gọi AI. */
+    public static final String CLAIM_DEVICE_ID = "did";
+    public static final String CLAIM_SLOT = "slot";
     /**
      * Phiên hỗ trợ chỉ-đọc: ADMIN xem ứng dụng dưới danh tính người dùng đích ({@code sub}). Nhận khi bật
      * {@code app.security.support-session.enabled} và phiên còn mở trong DB — xem {@link #generateSupportToken}.
@@ -239,10 +246,16 @@ public class JwtService {
      * {@code mfa=true} trên mọi access token của ADMIN khi {@code app.security.admin-mfa.enforced=true}.
      */
     public String generateAccessToken(User user, Long orgId, String orgRole, java.time.Instant mfaVerifiedAt) {
+        return generateAccessToken(user, orgId, orgRole, mfaVerifiedAt, null, null, null);
+    }
+
+    public String generateAccessToken(User user, Long orgId, String orgRole, java.time.Instant mfaVerifiedAt,
+                                      String deviceId, String slot, String explicitJti) {
         long now = System.currentTimeMillis();
         long expiryTime = now + accessTokenExpiryMs;
+        String jti = (explicitJti != null && !explicitJti.isBlank()) ? explicitJti : newJti();
         JwtBuilder builder = Jwts.builder()
-                .id(newJti())
+                .id(jti)
                 .subject(user.getEmail())
                 .claim(CLAIM_TYP, TYP_ACCESS)
                 .claim("role", user.getRole().name())
@@ -264,11 +277,34 @@ public class JwtService {
             builder.claim(CLAIM_MFA, true);
             builder.claim(CLAIM_MFA_AT, mfaVerifiedAt.getEpochSecond());
         }
+        if (deviceId != null && !deviceId.isBlank()) {
+            builder.claim(CLAIM_DEVICE_ID, deviceId);
+        }
+        if (slot != null && !slot.isBlank()) {
+            builder.claim(CLAIM_SLOT, slot);
+        }
         String token = builder.signWith(signingKey).compact();
         // DEBUG + no PII (email) — token issuance is high-volume; avoid emails in logs.
-        log.debug("[JwtService.generateAccessToken] Generated for userId={}, role={}, orgId={}, orgRole={}, ttl={}ms",
-                user.getId(), user.getRole().name(), orgId, orgRole, accessTokenExpiryMs);
+        log.debug("[JwtService.generateAccessToken] Generated for userId={}, role={}, orgId={}, orgRole={}, slot={}, ttl={}ms",
+                user.getId(), user.getRole().name(), orgId, orgRole, slot, accessTokenExpiryMs);
         return token;
+    }
+
+    /** Tạo token thử thách xác minh thiết bị lạ (TTL 10 phút). */
+    public String generateDeviceOtpChallengeToken(long userId, String deviceId, String slot) {
+        long now = System.currentTimeMillis();
+        return Jwts.builder()
+                .id(newJti())
+                .subject(DEVICE_OTP_SUBJECT_PREFIX + userId)
+                .claim(CLAIM_TYP, TYP_DEVICE_OTP)
+                .claim(CLAIM_DEVICE_ID, deviceId)
+                .claim(CLAIM_SLOT, slot)
+                .issuer(issuer)
+                .audience().add(audience).and()
+                .issuedAt(new Date(now))
+                .expiration(new Date(now + DEVICE_OTP_TTL_MS))
+                .signWith(signingKey)
+                .compact();
     }
 
     /** Guest token cho quiz — TTL tính bằng ms. */
