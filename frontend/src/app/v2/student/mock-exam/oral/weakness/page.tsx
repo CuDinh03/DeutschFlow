@@ -91,7 +91,7 @@ export default function V2ExamWeaknessPage() {
         right={
           <a
             href={ORAL_OTHER}
-            className="ga-ui inline-flex min-h-[40px] items-center gap-1.5 rounded-ga border border-ga-line bg-ga-card px-4 py-2.5 text-ga-small font-semibold text-ga-ink hover:bg-ga-surface lg:min-h-0"
+            className="ga-ui inline-flex min-h-[40px] items-center gap-1.5 rounded-ga-pill border border-ga-line bg-ga-card px-4 py-2.5 text-ga-small font-semibold text-ga-ink hover:bg-ga-surface lg:min-h-0"
           >
             <ArrowLeft size={14} aria-hidden /> {t('back')}
           </a>
@@ -117,9 +117,9 @@ export default function V2ExamWeaknessPage() {
                     onClick={() => setArchetype(a)}
                     aria-pressed={archetype === a}
                     data-testid={`filter-${a}`}
-                    className={`ga-ui min-h-[36px] rounded-ga border px-3 text-ga-caption font-semibold transition-colors ${
+                    className={`ga-ui min-h-[36px] rounded-ga-pill border px-3.5 text-ga-caption font-semibold transition-colors ${
                       archetype === a
-                        ? 'border-ga-ink bg-ga-ink text-ga-bg'
+                        ? 'border-ga-ink bg-ga-ink text-ga-bg shadow-ga-sm'
                         : 'border-ga-line bg-ga-card text-ga-ink hover:bg-ga-surface'
                     }`}
                   >
@@ -158,9 +158,13 @@ export default function V2ExamWeaknessPage() {
                     </div>
                     {w.ruleVi && <p className="ga-ui text-ga-small text-ga-ink">{w.ruleVi}</p>}
                     {w.exampleOriginal && (
-                      <blockquote className="ga-ui mt-2.5 rounded-ga border border-ga-line bg-ga-surface px-3 py-2.5 text-ga-small">
-                        <p className="text-ga-muted line-through">{w.exampleOriginal}</p>
-                        {w.exampleCorrection && <p className="mt-1 font-medium text-ga-ink">{w.exampleCorrection}</p>}
+                      <blockquote className="ga-ui mt-2.5 rounded-ga-sm border border-ga-line bg-ga-bg px-3.5 py-2.5 text-ga-small">
+                        <p lang="de" className="ga-fix-wrong">{w.exampleOriginal}</p>
+                        {w.exampleCorrection && (
+                          <p lang="de" className="mt-1.5 font-medium text-ga-ink">
+                            <span className="ga-fix-right">{w.exampleCorrection}</span>
+                          </p>
+                        )}
                       </blockquote>
                     )}
                     <p className="ga-ui mt-2.5 flex flex-1 flex-wrap content-start gap-1.5">

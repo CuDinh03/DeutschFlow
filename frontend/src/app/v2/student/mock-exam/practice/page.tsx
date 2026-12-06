@@ -145,17 +145,17 @@ function PracticeMapPage() {
 
       {overview && (
         <>
-          <header className="flex flex-wrap items-center justify-between gap-4">
+          <header className="flex flex-wrap items-center justify-between gap-4 rounded-ga-lg border border-ga-line bg-ga-card p-5 shadow-ga-sm sm:p-6">
             <div className="min-w-0">
               <h1 className="font-ga-display text-ga-h1 text-ga-ink">{overview.title}</h1>
               <div className="ga-ui mt-2.5 flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-ga-pill bg-ga-side-active px-2.5 py-0.5 text-ga-small font-semibold text-ga-muted">
+                <span className="inline-flex items-center gap-1.5 rounded-ga-pill bg-ga-surface-2 px-3 py-1 text-ga-small font-semibold text-ga-muted">
                   <ListChecks size={14} aria-hidden /> {tm('teilDone', { done: done.length, total: teile.length })}
                 </span>
                 {last && (
                   <span
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-ga-pill px-2.5 py-0.5 text-ga-small font-semibold tabular-nums',
+                      'inline-flex items-center gap-1.5 rounded-ga-pill px-3 py-1 text-ga-small font-semibold tabular-nums',
                       (last.total_score ?? 0) >= passMark ? 'bg-ga-green-soft text-ga-green' : 'bg-ga-red-soft text-ga-red',
                     )}
                   >
@@ -166,28 +166,28 @@ function PracticeMapPage() {
               </div>
             </div>
             <div className="flex items-center gap-2.5">
-            <TourHelpButton onClick={tour.start} />
-            <Link
-              data-tour="mock"
-              href={`/v2/student/mock-exam/full?examId=${examId}`}
-              className="ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-touch bg-ga-ink px-5 text-ga-body font-semibold text-ga-card transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2"
-            >
-              <FileText size={17} aria-hidden /> {running ? tm('continueMock') : tm('fullMock')}
-            </Link>
+              <TourHelpButton onClick={tour.start} />
+              <Link
+                data-tour="mock"
+                href={`/v2/student/mock-exam/full?examId=${examId}`}
+                className="ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-pill bg-ga-ink px-6 text-ga-body font-semibold text-ga-card shadow-ga-sm transition-[transform,filter] duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2"
+              >
+                <FileText size={17} aria-hidden /> {running ? tm('continueMock') : tm('fullMock')}
+              </Link>
             </div>
           </header>
 
           {inProgress && (
-            <div className="flex flex-wrap items-center gap-4 border border-ga-line bg-ga-yellow-soft px-4 py-3.5">
+            <div className="flex flex-wrap items-center gap-4 rounded-ga-md border border-ga-border-strong bg-ga-yellow-tint px-5 py-4 shadow-ga-sm">
               <div className="min-w-[12rem] flex-1">
-                <p className="ga-ui text-ga-caption text-ga-muted">{t('continueCap')}</p>
+                <p className="ga-ui text-ga-caption font-medium text-ga-muted">{t('continueCap')}</p>
                 <p className="ga-ui text-ga-body-lg font-semibold text-ga-ink">
                   {sectionDe(inProgress.section)} · Teil {inProgress.teil}
                 </p>
               </div>
               <Link
                 href={href(inProgress.key)}
-                className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-touch bg-ga-ink px-4 text-ga-body font-semibold text-ga-card hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+                className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-pill bg-ga-ink px-5 text-ga-body font-semibold text-ga-card shadow-ga-sm transition-[transform,filter] duration-150 hover:brightness-110 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
               >
                 {t('continue')} <ArrowRight size={16} aria-hidden />
               </Link>
@@ -203,15 +203,15 @@ function PracticeMapPage() {
                 if (rows.length === 0) return null
                 const Icon = SECTION_ICON[section]
                 return (
-                  <div key={section}>
-                    <div className="mb-2.5 flex items-center gap-2.5">
-                      <GaGlyph icon={Icon} />
+                  <div key={section} className="overflow-hidden rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm">
+                    <div className="flex items-center gap-3 border-b border-ga-line bg-ga-surface-2/40 px-4 py-3 sm:px-5">
+                      <GaGlyph icon={Icon} className="rounded-ga-sm" />
                       <h3 lang="de" className="min-w-0 flex-1 break-words font-ga-display text-ga-h3 text-ga-ink">{sectionDe(section)}</h3>
                       <span className="ga-ui shrink-0 text-ga-small tabular-nums text-ga-muted">
                         {tm('groupDone', { done: rows.filter((r) => r.progress?.checked).length, total: rows.length })}
                       </span>
                     </div>
-                    <div className="border-t border-ga-line">
+                    <div>
                       {rows.map((x) => (
                         <TeilRow key={x.key} teil={x} overview={overview} href={href(x.key)} today={todayKey === x.key} onStrategy={() => setStrategyFor(x)} />
                       ))}
@@ -227,11 +227,15 @@ function PracticeMapPage() {
           <section aria-labelledby="history-title" data-tour="history">
             <h2 id="history-title" className="mb-4 font-ga-display text-ga-h2 text-ga-ink">{tm('historyTitle')}</h2>
             {history.length === 0 && !running ? (
-              <p className="ga-ui text-ga-body text-ga-muted">{tm('historyEmpty')}</p>
+              <p className="ga-ui rounded-ga-md border border-ga-line bg-ga-card px-5 py-4 text-ga-body text-ga-muted shadow-ga-sm">{tm('historyEmpty')}</p>
             ) : (
-              <>
-                {completed.length >= 2 && writtenMax > 0 && <ScoreChart attempts={completed.slice(-6)} passMark={passMark} max={writtenMax} />}
-                <div className="mt-2 border-t border-ga-line">
+              <div className="overflow-hidden rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm">
+                {completed.length >= 2 && writtenMax > 0 && (
+                  <div className="border-b border-ga-line px-4 pt-4 pb-2 sm:px-5">
+                    <ScoreChart attempts={completed.slice(-6)} passMark={passMark} max={writtenMax} />
+                  </div>
+                )}
+                <div>
                   {[...(running ? [running] : []), ...history].slice(0, 6).map((a) => {
                     const passed = (a.total_score ?? 0) >= passMark
                     const isRunning = a.status === 'IN_PROGRESS'
@@ -240,7 +244,7 @@ function PracticeMapPage() {
                       <Link
                         key={a.id}
                         href={isRunning ? `/v2/student/mock-exam/full?examId=${examId}` : `/v2/student/mock-exam/full?attemptId=${a.id}`}
-                        className="group ga-ui flex min-h-14 items-center gap-3.5 border-b border-ga-line px-1 py-2.5 transition-colors duration-150 hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ga-focus"
+                        className="group ga-ui flex min-h-14 items-center gap-3.5 border-b border-ga-line px-4 py-3 transition-colors duration-150 last:border-b-0 hover:bg-ga-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ga-focus sm:px-5"
                       >
                         <span className="min-w-0 flex-1">
                           <b className="block text-ga-body font-semibold text-ga-ink">{fmtd.date(a.finished_at ?? a.started_at)}</b>
@@ -253,7 +257,7 @@ function PracticeMapPage() {
                           </span>
                         </span>
                         {part && (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-ga-pill bg-ga-side-active px-2.5 py-0.5 text-ga-caption font-semibold text-ga-muted">
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-ga-pill bg-ga-surface-2 px-2.5 py-0.5 text-ga-caption font-semibold text-ga-muted">
                             <CirclePause size={13} aria-hidden /> {tm('partialPill')}
                           </span>
                         )}
@@ -273,7 +277,7 @@ function PracticeMapPage() {
                     )
                   })}
                 </div>
-              </>
+              </div>
             )}
             <OralHistory level={overview.level} ret={selfHref} />
           </section>
@@ -340,8 +344,8 @@ function TeilRow({ teil, overview, href, today, onStrategy }: { teil: PracticeTe
   const name = `${t(`sectionDe.${teil.section}`)} Teil ${teil.teil}`
 
   return (
-    <div className="group relative grid min-h-16 grid-cols-[36px_minmax(0,1fr)_40px_18px] items-center gap-x-3.5 gap-y-1 border-b border-ga-line px-1 py-2.5 transition-colors duration-150 hover:bg-ga-side-active has-[a:focus-visible]:outline has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ga-focus sm:grid-cols-[36px_minmax(0,1fr)_150px_40px_18px]">
-      <GaGlyph icon={Icon} tone="plain" />
+    <div className="group relative grid min-h-16 grid-cols-[36px_minmax(0,1fr)_40px_18px] items-center gap-x-3.5 gap-y-1 border-b border-ga-line px-4 py-3 transition-colors duration-150 last:border-b-0 hover:bg-ga-surface-2 has-[a:focus-visible]:outline has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ga-focus sm:grid-cols-[36px_minmax(0,1fr)_150px_40px_18px] sm:px-5">
+      <GaGlyph icon={Icon} tone="plain" className="rounded-ga-sm" />
       <Link href={href} className="ga-ui min-w-0 text-ga-ink after:absolute after:inset-0 focus-visible:outline-none" aria-label={`${name} · ${t(`teilTitle.${data?.type ?? teil.section}`)}`}>
         <b className="block truncate text-ga-body font-semibold">
           Teil {teil.teil} <span className="font-normal text-ga-muted">· {t(`teilTitle.${data?.type ?? teil.section}`)}</span>
@@ -359,7 +363,7 @@ function TeilRow({ teil, overview, href, today, onStrategy }: { teil: PracticeTe
         onClick={onStrategy}
         aria-label={tm('strategyFor', { name })}
         title={tm('strategyFor', { name })}
-        className="relative z-[1] row-span-2 grid h-10 w-10 place-items-center rounded-full border border-ga-line bg-ga-card text-ga-muted hover:text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus sm:row-span-1"
+        className="relative z-[1] row-span-2 grid h-10 w-10 place-items-center rounded-full border border-ga-line bg-ga-card text-ga-muted shadow-ga-sm transition-colors hover:border-ga-line-strong hover:text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus sm:row-span-1"
       >
         <Lightbulb size={17} aria-hidden />
       </button>

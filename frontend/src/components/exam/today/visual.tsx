@@ -49,16 +49,16 @@ export function dayIcon(day: Pick<ExamPlanDay, 'kind' | 'section'>): LucideIcon 
  * khu), giữ tên `Glyph` cho các màn đã dùng.
  */
 export function Glyph({ icon, tone = 'navy', size = 'md', className }: { icon: LucideIcon; tone?: 'navy' | 'yellow' | 'plain' | 'ink'; size?: 'sm' | 'md' | 'lg'; className?: string }) {
-  return <GaGlyph icon={icon} tone={tone} size={size} className={className} />
+  return <GaGlyph icon={icon} tone={tone} size={size} className={cn(size === 'sm' ? 'rounded-ga-xs' : 'rounded-ga-sm', className)} />
 }
 
 /** Thanh tiến độ có vạch ngưỡng 60%; phần tô chạy từ 0 khi mới hiện. */
 export function Bar({ pct, className, mark = PASS_PCT }: { pct: number | null; className?: string; mark?: number | null }) {
   const w = Math.max(0, Math.min(100, pct ?? 0))
   return (
-    <span className={cn('relative block h-1.5 rounded-ga-pill bg-ga-side-active', className)} aria-hidden>
+    <span className={cn('relative block h-2 rounded-ga-pill bg-ga-surface-3', className)} aria-hidden>
       {pct != null && <span className="ga-bar-grow absolute inset-y-0 left-0 rounded-ga-pill bg-ga-navy" style={{ width: `${w}%` }} />}
-      {mark != null && <span className="absolute -bottom-1.5 -top-1.5 w-0.5 bg-ga-ink" style={{ left: `${mark}%` }} />}
+      {mark != null && <span className="absolute -bottom-1 -top-1 w-0.5 rounded-full bg-ga-ink" style={{ left: `${mark}%` }} />}
     </span>
   )
 }

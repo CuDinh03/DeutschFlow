@@ -206,7 +206,7 @@ export function HoerenPlayer({ turns, label, maxPlays, locked = false, transcrip
   const PlaysIcon = maxPlays === 1 ? Repeat1 : Repeat2
 
   return (
-    <div className={cn('rounded-ga-touch border border-ga-line bg-ga-card', compact ? 'p-2.5' : 'p-4')}>
+    <div className={cn('rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm', compact ? 'p-3' : 'p-4')}>
       <div className="flex items-center gap-3.5">
         <button
           type="button"
@@ -254,7 +254,7 @@ export function HoerenPlayer({ turns, label, maxPlays, locked = false, transcrip
       {(speakers > 1 || (transcript && showText)) && (
         <ol className={cn('ga-ui mt-3 space-y-1 border-t border-ga-line pt-3', compact && 'mt-2 pt-2')}>
           {lines.map((line, idx) => (
-            <li key={idx} className={cn('flex min-w-0 gap-2 rounded-ga px-2 py-1 text-ga-small transition-colors', active === idx && 'bg-ga-navy-soft')}>
+            <li key={idx} className={cn('flex min-w-0 gap-2 rounded-ga-xs px-2.5 py-1.5 text-ga-small transition-colors', active === idx && 'bg-ga-navy-soft')}>
               <span className={cn('shrink-0 font-semibold', turns[idx]?.kind === 'LEAD_IN' ? 'text-ga-muted' : 'text-ga-navy')}>{nameOf(idx)}</span>
               {transcript && showText ? (
                 <span lang="de" className="min-w-0 break-words font-ga-display text-ga-body text-ga-ink">

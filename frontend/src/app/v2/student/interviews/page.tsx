@@ -263,7 +263,7 @@ export default function V2StudentInterviewsPage() {
               <button
                 type="button"
                 onClick={() => downloadReport(reportJson, selected.id)}
-                className="ga-ui flex min-h-[40px] items-center gap-1.5 rounded-ga border border-ga-line bg-ga-card px-3 py-1.5 text-[12px] font-semibold text-ga-muted transition-colors hover:text-ga-ink lg:min-h-0"
+                className="ga-ui flex min-h-[40px] items-center gap-1.5 rounded-ga-pill border border-ga-line bg-ga-card px-3.5 py-1.5 text-[12px] font-semibold text-ga-muted transition-colors hover:text-ga-ink lg:min-h-0"
               >
                 <Download size={13} aria-hidden /> {t('downloadReport')}
               </button>
@@ -272,7 +272,7 @@ export default function V2StudentInterviewsPage() {
 
           {generatingReport && (
             <div
-              className="mb-4 flex items-center gap-3 rounded-ga border border-ga-yellow bg-ga-yellow-soft px-4 py-3"
+              className="mb-4 flex items-center gap-3 rounded-ga-md border border-ga-yellow bg-ga-yellow-soft px-4 py-3"
             >
               <Loader2 size={16} className="animate-spin text-ga-gold" aria-hidden />
               <span className="ga-ui text-[13px] font-medium text-ga-ink">{t('generatingReport')}</span>
@@ -281,7 +281,7 @@ export default function V2StudentInterviewsPage() {
 
           {reportError && (
             <div
-              className="mb-4 rounded-ga border border-ga-red bg-ga-red-soft px-4 py-3"
+              className="mb-4 rounded-ga-md border border-ga-red bg-ga-red-soft px-4 py-3"
             >
               <span className="ga-ui text-[13px] text-ga-red">{reportError}</span>
             </div>
@@ -302,7 +302,7 @@ export default function V2StudentInterviewsPage() {
 
           {phaseResults.length > 0 && (
             <div
-              className="mt-6 overflow-hidden rounded-ga border border-ga-line bg-ga-card"
+              className="mt-6 overflow-hidden rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm"
             >
               <div className="border-b border-ga-line px-5 py-4">
                 <h3 className="ga-ui text-[13px] font-semibold text-ga-ink">{t('phaseCap')}</h3>
@@ -321,7 +321,7 @@ export default function V2StudentInterviewsPage() {
                   const strengths = parseList(pr.strengthsJson)
                   const weaknesses = parseList(pr.weaknessesJson)
                   return (
-                    <div key={pr.phase} className="rounded-ga border border-ga-line bg-ga-surface p-4">
+                    <div key={pr.phase} className="rounded-ga-sm border border-ga-line bg-ga-surface p-4">
                       <div className="mb-2 flex items-center justify-between">
                         <span className="ga-ui text-[12px] font-semibold text-ga-ink">{pr.phase}</span>
                         <span className="ga-ui text-[12px] font-bold" style={{ color }}>
@@ -369,7 +369,7 @@ export default function V2StudentInterviewsPage() {
         right={
           <a
             href={NEW_INTERVIEW_HREF}
-            className="ga-ui inline-flex min-h-[40px] items-center gap-1.5 rounded-ga bg-ga-accent px-4 py-2.5 text-[13px] font-semibold text-ga-accent-ink transition-opacity hover:opacity-90 lg:min-h-0"
+            className="ga-ui inline-flex min-h-[40px] items-center gap-1.5 rounded-ga-pill bg-ga-yellow px-4 py-2.5 text-[13px] font-semibold text-ga-ink shadow-ga-sm transition-opacity hover:opacity-90 lg:min-h-0"
           >
             <Plus size={14} aria-hidden /> {t('newInterview')}
           </a>
@@ -380,7 +380,7 @@ export default function V2StudentInterviewsPage() {
           {/* Interview KHÁC Studio ở đâu — nói ngay tại cửa vào (S-06 AC-5). Trước B-15 màn này
               chỉ là danh sách báo cáo, còn cửa vào là màn chọn nhân vật DÙNG CHUNG với luyện nói,
               nên hai sản phẩm nhoè vào nhau đúng chỗ người dùng cần phân biệt nhất. */}
-          <div className="rounded-ga border border-ga-line bg-ga-card p-5">
+          <div className="rounded-ga-md border border-ga-line bg-ga-card p-5 shadow-ga-sm">
             <GaCap className="mb-2 block">{t('whatCap')}</GaCap>
             <p className="ga-ui text-ga-body text-ga-ink">{t('whatDesc')}</p>
             <p className="ga-ui mt-2 text-ga-small text-ga-muted">{t('whatVsStudio')}</p>
@@ -395,13 +395,13 @@ export default function V2StudentInterviewsPage() {
           {loading || loadingMsgs ? (
             <LoadingState label={t('loading')} />
           ) : sessions.length === 0 ? (
-            <div className="rounded-ga border border-ga-line bg-ga-card px-4 py-16 text-center lg:px-0">
+            <div className="rounded-ga-md border border-ga-line bg-ga-card px-4 py-16 text-center shadow-ga-sm lg:px-0">
               <GaGlyph icon={Briefcase} size="lg" tone="plain" className="mx-auto mb-3" />
               <p className="font-ga-display text-[20px] font-medium text-ga-ink">{t('emptyTitle')}</p>
               <p className="ga-ui mt-2 text-[13px] text-ga-muted">{t('emptyDesc')}</p>
               <a
                 href={NEW_INTERVIEW_HREF}
-                className="ga-ui mt-5 inline-flex items-center gap-1.5 rounded-ga bg-ga-ink px-5 py-2.5 text-[13px] font-semibold text-ga-bg transition-opacity hover:opacity-90"
+                className="ga-ui mt-5 inline-flex items-center gap-1.5 rounded-ga-pill bg-ga-ink px-5 py-2.5 text-[13px] font-semibold text-ga-bg shadow-ga-sm transition-opacity hover:opacity-90"
               >
                 {t('startNow')}
               </a>
@@ -466,7 +466,7 @@ export default function V2StudentInterviewsPage() {
                         type="button"
                         onClick={() => resumeSession(sess)}
                         disabled={resumingId === sess.id}
-                        className="ga-ui inline-flex min-h-[40px] items-center gap-1.5 rounded-ga border border-ga-ink bg-ga-ink px-4 py-2 text-ga-small font-semibold text-ga-bg transition-opacity hover:opacity-90 disabled:opacity-50 lg:min-h-0"
+                        className="ga-ui inline-flex min-h-[40px] items-center gap-1.5 rounded-ga-pill border border-ga-ink bg-ga-ink px-4 py-2 text-ga-small font-semibold text-ga-bg shadow-ga-sm transition-opacity hover:opacity-90 disabled:opacity-50 lg:min-h-0"
                       >
                         {resumingId === sess.id ? (
                           <Loader2 size={14} className="animate-spin" aria-hidden />

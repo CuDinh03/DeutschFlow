@@ -38,6 +38,8 @@ import type { Skill } from '@/lib/skills'
 import PhonemeCoach from '@/components/learn/PhonemeCoach'
 import { GaCap, GaCard, GaGlyph, LoadingState } from '@/components/ui-v2'
 import { LessonShell } from '@/components/learn/LessonShell'
+import { SkillExercisesRunner } from '@/components/learn/SkillExercisesRunner'
+import { hasSkillExercises } from '@/lib/skillExercises'
 
 /**
  * /v2/student/learn/[nodeId] — 5 view học của một node (vỏ Galerie).
@@ -106,7 +108,9 @@ export default function V2StudentLearnNodePage() {
   const locale = useLocale()
   const tLearn = useTranslations('learn')
   const t = useTranslations('v2.student.learnNode')
+  const tRunner = useTranslations('v2.student.skillRunner')
   const tSkills = useTranslations('v2.student.roadmap.tree.skillNames')
+  const [authoredMode, setAuthoredMode] = useState(false)
 
   const { me, loading: meLoading, targetLevel, streakDays } = useStudentPracticeSession()
   const { trackFeatureAction } = useTracking()
@@ -411,25 +415,28 @@ export default function V2StudentLearnNodePage() {
             </GaCard>
           )}
 
-          {/* 6 view học */}
+          {/* 6 view học + Bộ bài 4 kỹ năng soạn sẵn (FE-2) */}
           {session?.hasContent && session.content && (
             <>
-              <div className="flex gap-1 overflow-x-auto rounded-ga bg-ga-surface p-1">
+              <div className="flex gap-1.5 overflow-x-auto rounded-ga-md border border-ga-line bg-ga-card p-1.5 shadow-ga-sm">
                 {VIEW_TABS.map((tab) => {
                   const isDone = tabCompletion[tab.key]
-                  const isActive = activeView === tab.key
+                  const isActive = !authoredMode && activeView === tab.key
                   return (
                     <button
                       key={tab.key}
                       type="button"
-                      onClick={() => setActiveView(tab.key)}
+                      onClick={() => {
+                        setAuthoredMode(false)
+                        setActiveView(tab.key)
+                      }}
                       aria-pressed={isActive}
-                      className={`ga-ui flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ga px-3 py-2 text-[12.5px] font-semibold transition-colors lg:min-h-0 ${
+                      className={`ga-ui flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ga-pill px-3.5 py-2 text-[12.5px] font-semibold transition-colors lg:min-h-0 ${
                         isActive
-                          ? 'bg-ga-ink text-ga-bg'
+                          ? 'bg-ga-ink text-ga-bg shadow-ga-sm'
                           : isDone
                             ? 'bg-ga-green-soft text-ga-green'
-                            : 'text-ga-muted hover:bg-ga-card hover:text-ga-ink'
+                            : 'text-ga-muted hover:bg-ga-side-active hover:text-ga-ink'
                       }`}
                     >
                       {isDone ? <Check size={14} aria-hidden /> : <tab.icon size={14} aria-hidden />}
@@ -437,7 +444,32 @@ export default function V2StudentLearnNodePage() {
                     </button>
                   )
                 })}
+                {hasSkillExercises(session.content.skill_exercises) && (
+                  <button
+                    type="button"
+                    onClick={() => setAuthoredMode(true)}
+                    aria-pressed={authoredMode}
+                    className={`ga-ui ml-auto flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ga-pill px-3.5 py-2 text-ga-small font-semibold transition-colors lg:min-h-0 ${
+                      authoredMode
+                        ? 'bg-ga-yellow text-ga-ink shadow-ga-sm'
+                        : 'border border-ga-line-strong bg-ga-bg text-ga-ink hover:bg-ga-side-active'
+                    }`}
+                  >
+                    <GraduationCap size={14} aria-hidden />
+                    <span>{tRunner('tabTitle')}</span>
+                  </button>
+                )}
               </div>
+
+              {authoredMode && session.content.skill_exercises ? (
+                <SkillExercisesRunner
+                  nodeId={nodeId}
+                  skillExercises={session.content.skill_exercises}
+                  alreadyCompleted={session.userStatus === 'COMPLETED'}
+                  onCompleted={() => setShowRecap(true)}
+                />
+              ) : (
+                <>
 
               {showRetryBanner && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-ga border border-ga-line bg-ga-yellow-soft p-4">
@@ -514,6 +546,8 @@ export default function V2StudentLearnNodePage() {
 
               {!showRecap && (
                 <p className="ga-ui text-center text-[12.5px] text-ga-subtle">{tLearn('completionHint')}</p>
+              )}
+                </>
               )}
             </>
           )}

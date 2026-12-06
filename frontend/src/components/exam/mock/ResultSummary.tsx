@@ -138,7 +138,7 @@ export function ResultSummary({ attemptId, result, analysis, teile, byKey, onOpe
       {tour.overlay}
 
       <div>
-        <div data-tour="scores" className="grid grid-cols-1 border-y border-ga-line sm:grid-cols-2">
+        <div data-tour="scores" className="grid grid-cols-1 rounded-ga-lg border border-ga-line bg-ga-card px-5 py-1 shadow-ga-md sm:grid-cols-2">
           <ScoreBox label={t('written')} gate={written} animate={first} />
           <ScoreBox
             label={t('oral')}
@@ -163,7 +163,7 @@ export function ResultSummary({ attemptId, result, analysis, teile, byKey, onOpe
       {rows.length > 0 && (
         <section aria-labelledby="lost-title" data-tour="lost">
           <h2 id="lost-title" className="mb-3 font-ga-display text-ga-h2 text-ga-ink">{t('lostTitle')}</h2>
-          <ul className="border-t border-ga-line">
+          <ul className="overflow-hidden rounded-ga-md border border-ga-line bg-ga-card px-3 py-1 shadow-ga-sm">
             {rows.map((r, i) => (
               <li key={r.key} className={first ? 'ga-rise' : undefined} style={first ? { animationDelay: `${i * 60}ms` } : undefined}>
                 <button
@@ -185,7 +185,7 @@ export function ResultSummary({ attemptId, result, analysis, teile, byKey, onOpe
         </section>
       )}
 
-      <details className="group/more border-y border-ga-line">
+      <details className="group/more rounded-ga-md border border-ga-line bg-ga-card px-4 shadow-ga-sm">
         <summary className="ga-ui flex min-h-12 cursor-pointer list-none items-center gap-2 text-ga-body font-semibold text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ga-focus [&::-webkit-details-marker]:hidden">
           <ChevronRight size={16} className="text-ga-subtle transition-transform duration-200 group-open/more:rotate-90" aria-hidden />
           {t('detailTitle')}
@@ -214,7 +214,7 @@ export function ResultSummary({ attemptId, result, analysis, teile, byKey, onOpe
 
           <div>
             <h3 className="ga-ui mb-1 text-ga-eyebrow uppercase text-ga-muted">{t('reviewTitle')}</h3>
-            <ul className="border-t border-ga-line">
+            <ul className="overflow-hidden rounded-ga-md border border-ga-line bg-ga-card px-3 py-1 shadow-ga-sm">
               {teile.map((x) => {
                 const r = byKey.get(x.key)
                 const isWriting = x.section === 'SCHREIBEN'
@@ -247,13 +247,13 @@ export function ResultSummary({ attemptId, result, analysis, teile, byKey, onOpe
         </div>
       </details>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 bg-ga-side-active p-4">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-ga-md border border-ga-line bg-ga-side-active p-4">
         <p className="ga-ui flex min-w-[220px] flex-1 items-center gap-2.5 text-ga-body text-ga-ink">
           <Glyph icon={CalendarCheck} size="sm" /> {planActive === null ? null : planActive ? t('planUpdated') : t('planNoDate')}
         </p>
         <Link
           href={hubHref}
-          className="group ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-touch bg-ga-ink px-5 text-ga-body font-semibold text-ga-card transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2"
+          className="group ga-ui inline-flex min-h-12 items-center gap-2 rounded-ga-pill bg-ga-ink px-6 text-ga-body font-semibold text-ga-card shadow-ga-sm transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus focus-visible:ring-offset-2"
         >
           {t('backToday')} <ArrowRight size={17} aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5" />
         </Link>

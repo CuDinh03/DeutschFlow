@@ -175,7 +175,7 @@ export function HoerenTeilView({ teil: teilProp, answers, onAnswer, result, wide
     stage = (
       <div className="mb-5 space-y-3">
         <Steps phase={ritual.phase} steps={ritual.steps} />
-        <div className="flex gap-3 rounded-ga-touch bg-ga-side-active px-4 py-3.5">
+        <div className="flex gap-3 rounded-ga-md border border-ga-line-strong bg-ga-side-active px-4 py-4 shadow-ga-sm">
           <Megaphone size={18} className="mt-0.5 shrink-0 text-ga-muted" aria-hidden />
           <p lang="de" className="font-ga-display text-ga-body-lg italic text-ga-ink">
             {ritual.phase === 'ansage' ? gate?.ansage : gate?.framing}
@@ -197,7 +197,7 @@ export function HoerenTeilView({ teil: teilProp, answers, onAnswer, result, wide
     stage = (
       <div className="mb-5 space-y-4">
         <Steps phase={ritual.phase} steps={ritual.steps} />
-        <div className="flex items-center gap-4" role="timer" aria-live="off">
+        <div className="flex items-center gap-4 rounded-ga-md border border-ga-line bg-ga-card p-4 shadow-ga-sm" role="timer" aria-live="off">
           <svg viewBox="0 0 36 36" className="h-14 w-14 -rotate-90" aria-hidden>
             <circle cx="18" cy="18" r="15" fill="none" strokeWidth="3" className="stroke-ga-line" />
             <circle
@@ -220,7 +220,7 @@ export function HoerenTeilView({ teil: teilProp, answers, onAnswer, result, wide
           </div>
         </div>
         {allowRelaxed && (
-          <button type="button" onClick={ritual.skip} className="ga-ui inline-flex min-h-10 items-center gap-1.5 rounded-ga-touch border-[1.5px] border-ga-line-strong bg-ga-card px-3.5 text-ga-small font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus">
+          <button type="button" onClick={ritual.skip} className="ga-ui inline-flex min-h-10 items-center gap-1.5 rounded-ga-pill border-[1.5px] border-ga-line-strong bg-ga-card px-4 text-ga-small font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus">
             <Check size={15} aria-hidden /> {t('readDone')}
           </button>
         )}
@@ -254,7 +254,7 @@ export function HoerenTeilView({ teil: teilProp, answers, onAnswer, result, wide
         )}
         <div className="ga-ui flex flex-wrap items-center gap-3 text-ga-small">
           {multi && !lastSeg && segUsed >= 1 && !segPlaying && !exhausted && (
-            <button type="button" onClick={goNext} className="inline-flex min-h-10 items-center gap-1.5 rounded-ga-touch border-[1.5px] border-ga-line-strong bg-ga-card px-3.5 font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus">
+            <button type="button" onClick={goNext} className="inline-flex min-h-10 items-center gap-1.5 rounded-ga-pill border-[1.5px] border-ga-line-strong bg-ga-card px-4 font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus">
               {t('nextSegment', { n: seg + 2 })} <FastForward size={15} aria-hidden />
             </button>
           )}
@@ -276,9 +276,9 @@ export function HoerenTeilView({ teil: teilProp, answers, onAnswer, result, wide
                 key={s.itemId ?? i}
                 aria-current={i === seg ? 'step' : undefined}
                 className={cn(
-                  'ga-ui inline-flex items-center gap-1 rounded-ga-touch border px-2.5 py-1 text-ga-caption',
-                  i < seg && 'border-transparent bg-ga-side-active text-ga-muted',
-                  i === seg && 'border-ga-ink font-semibold text-ga-ink',
+                  'ga-ui inline-flex items-center gap-1 rounded-ga-pill border px-2.5 py-1 text-ga-caption',
+                  i < seg && 'border-transparent bg-ga-green-soft text-ga-green',
+                  i === seg && 'border-ga-ink bg-ga-ink font-semibold text-ga-card',
                   i > seg && 'border-ga-line text-ga-muted',
                 )}
               >
@@ -303,7 +303,7 @@ export function HoerenTeilView({ teil: teilProp, answers, onAnswer, result, wide
   }
 
   const lockedPane = locked ? (
-    <div className="ga-ui flex min-h-[16rem] flex-col items-center justify-center gap-2.5 rounded-ga-touch border border-dashed border-ga-line-strong px-6 py-8 text-center text-ga-muted">
+    <div className="ga-ui flex min-h-[16rem] flex-col items-center justify-center gap-2.5 rounded-ga-md border-[1.5px] border-dashed border-ga-line-strong bg-ga-card/60 px-6 py-8 text-center text-ga-muted">
       <GaGlyph icon={Lock} tone="plain" size="lg" />
       <b className="text-ga-body text-ga-ink">{t('lockedTitle')}</b>
       <span className="text-ga-small">{t('lockedDesc')}</span>
@@ -384,7 +384,7 @@ function PrepCard({
 }) {
   const t = useTranslations('v2.student.practice.hoeren')
   const PlaysIcon = maxPlays === 1 ? Repeat1 : Repeat2
-  const fact = 'flex flex-col gap-1.5 rounded-ga border border-ga-line bg-ga-card p-3'
+  const fact = 'flex flex-col gap-1.5 rounded-ga-md border border-ga-line bg-ga-card p-3.5 shadow-ga-sm'
   return (
     <div className="mb-5 space-y-5" data-tour="hoeren-prep">
       <Steps phase="prep" steps={steps} />
@@ -426,7 +426,7 @@ function PrepCard({
                 aria-checked={mode === m}
                 onClick={() => onMode(m)}
                 className={cn(
-                  'flex flex-col gap-0.5 rounded-ga-touch border-[1.5px] bg-ga-card px-3.5 py-2.5 text-left transition-[border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
+                  'flex flex-col gap-0.5 rounded-ga-md border-[1.5px] bg-ga-card px-4 py-3 text-left shadow-ga-sm transition-[border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus',
                   mode === m ? 'border-ga-ink shadow-[inset_0_0_0_1px_var(--ga-ink)]' : 'border-ga-line hover:border-ga-line-strong',
                 )}
               >
@@ -441,14 +441,14 @@ function PrepCard({
         <button
           type="button"
           onClick={() => void speakExamLine(NARRATOR_ROLE, 'Hallo! Können Sie mich gut hören?', narratorPersona)}
-          className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-touch border-[1.5px] border-ga-line-strong bg-ga-card px-4 text-ga-small font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+          className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-pill border-[1.5px] border-ga-line-strong bg-ga-card px-4 text-ga-small font-semibold text-ga-ink hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
         >
           <Volume2 size={16} aria-hidden /> {t('testSpeaker')}
         </button>
         <button
           type="button"
           onClick={onStart}
-          className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-touch bg-ga-ink px-5 text-ga-body font-semibold text-ga-card transition-transform duration-150 hover:-translate-y-px active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+          className="ga-ui inline-flex min-h-11 items-center gap-1.5 rounded-ga-pill bg-ga-yellow px-5 text-ga-body font-semibold text-ga-ink shadow-ga-sm transition-transform duration-150 hover:-translate-y-px active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
         >
           <Play size={16} aria-hidden fill="currentColor" /> {t('start', { n: teilNo })}
         </button>

@@ -73,7 +73,7 @@ export function LessonShell({
 
   return (
     <div className="ga-ui flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 border-b border-ga-line bg-ga-card">
+      <header className="sticky top-0 z-20 border-b border-ga-line bg-ga-card/95 backdrop-blur-md">
         <div className="mx-auto w-full max-w-6xl px-4 py-3 sm:px-6 lg:px-10">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <button

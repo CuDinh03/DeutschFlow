@@ -67,8 +67,8 @@ export function WritingTeilView({ teil, points, text, onText, ticks, onTick, wid
         <li key={p.label}>
           <label
             className={cn(
-              'ga-ui flex min-h-12 cursor-pointer items-start gap-3 rounded-ga-touch border px-3 py-2.5 text-ga-body',
-              ticks[p.label] ? 'border-ga-navy-soft bg-ga-navy-soft' : 'border-ga-line bg-ga-card',
+              'ga-ui flex min-h-12 cursor-pointer items-start gap-3 rounded-ga-sm border px-3.5 py-2.5 text-ga-body transition-colors duration-150',
+              ticks[p.label] ? 'border-ga-navy bg-ga-navy-soft' : 'border-ga-line bg-ga-card hover:border-ga-line-strong',
             )}
           >
             <input
@@ -95,7 +95,7 @@ export function WritingTeilView({ teil, points, text, onText, ticks, onTick, wid
           <WritingStimulus stimulus={teil.stimulus} />
         </div>
       ) : teil.prompt ? (
-        <p lang="de" className="ga-ui mb-4 whitespace-pre-line rounded-ga-touch border border-ga-line bg-ga-card px-4 py-3 text-ga-body-lg text-ga-ink">
+        <p lang="de" className="ga-ui mb-4 whitespace-pre-line rounded-ga-md border border-ga-line bg-ga-card px-4 py-3.5 text-ga-body-lg text-ga-ink shadow-ga-sm">
           {teil.prompt}
         </p>
       ) : null}
@@ -141,14 +141,17 @@ export function WritingTeilView({ teil, points, text, onText, ticks, onTick, wid
         spellCheck={false}
         aria-label={t('yourText')}
         placeholder={t('writePlaceholder')}
-        className="ga-ui min-h-[16rem] w-full flex-1 resize-none rounded-ga-touch border-[1.5px] border-ga-line-strong bg-ga-card p-3.5 text-ga-body-lg leading-[1.75] text-ga-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+        className="ga-ui min-h-[16rem] w-full flex-1 resize-none rounded-ga-md border-[1.5px] border-ga-line-strong bg-ga-card p-4 text-ga-body-lg leading-[1.75] text-ga-ink shadow-ga-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
       />
       <div className="ga-ui my-3 flex items-center gap-3 text-ga-small text-ga-muted">
         <span className="tabular-nums">
           <b className="text-ga-ink">{words}</b> {t('wordsOf', { target: TARGET_WORDS })}
         </span>
         <span className="h-1.5 flex-1 overflow-hidden rounded-ga-pill bg-ga-side-active">
-          <span className="block h-full bg-ga-navy" style={{ width: `${Math.min(100, Math.round((words / TARGET_WORDS) * 100))}%` }} />
+          <span
+            className={cn('block h-full transition-colors duration-200', words >= TARGET_WORDS ? 'bg-ga-green' : 'bg-ga-navy')}
+            style={{ width: `${Math.min(100, Math.round((words / TARGET_WORDS) * 100))}%` }}
+          />
         </span>
       </div>
       <p className="ga-ui mb-2 text-ga-eyebrow uppercase text-ga-muted">{t('redemittel')}</p>

@@ -54,17 +54,17 @@ export function TeilStrategy({
 
   const c = strategy.content
   return (
-    <details open={defaultOpen} className="group mt-3 border border-ga-line bg-ga-surface">
-      <summary className="ga-ui flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 text-ga-small font-semibold text-ga-ink lg:min-h-0">
+    <details open={defaultOpen} className="group mt-3 overflow-hidden rounded-ga-sm border border-ga-line bg-ga-surface-2/60">
+      <summary className="ga-ui flex min-h-11 cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-ga-small font-semibold text-ga-ink transition-colors hover:bg-ga-surface-2 lg:min-h-0">
         <ChevronDown size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
         <span className="min-w-0 flex-1">{summaryLabel ?? t('summary')}</span>
         {strategy.status === 'DRAFT' && (
-          <span className="shrink-0 border border-ga-yellow bg-ga-yellow-soft px-1.5 py-0.5 text-ga-caption text-ga-ink">
+          <span className="shrink-0 rounded-ga-pill border border-ga-yellow bg-ga-yellow-soft px-2 py-0.5 text-ga-caption font-semibold text-ga-ink">
             {t('draft')}
           </span>
         )}
       </summary>
-      <div className="ga-ui space-y-3 border-t border-ga-line px-3 py-3 text-ga-small text-ga-ink">
+      <div className="ga-ui space-y-3 border-t border-ga-line bg-ga-card px-3.5 py-3.5 text-ga-small text-ga-ink">
         <div>
           <p className="font-semibold">{c.title}</p>
           <p className="mt-0.5 text-ga-muted">{c.format}</p>

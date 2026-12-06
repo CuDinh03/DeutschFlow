@@ -15,9 +15,7 @@ import {
   Mic,
   PenLine,
   RefreshCw,
-  Sparkles,
   TreeDeciduous,
-  Trophy,
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
@@ -878,13 +876,9 @@ export default function V2StudentPracticeRunnerPage() {
                 type="button"
                 onClick={() => void handleGenerateNext()}
                 disabled={generatingNext}
-                className="ga-ui mt-4 inline-flex min-h-10 items-center gap-2 rounded-ga bg-ga-accent px-5 py-2.5 text-[13.5px] font-semibold text-ga-accent-ink transition-opacity hover:opacity-90 disabled:opacity-60 lg:min-h-0"
+                className="ga-ui mt-4 inline-flex min-h-10 items-center gap-2 rounded-ga-pill bg-ga-yellow px-5 py-2.5 text-[13.5px] font-semibold text-ga-ink shadow-ga-sm transition-opacity hover:opacity-90 disabled:opacity-60 lg:min-h-0"
               >
-                {generatingNext ? (
-                  <RefreshCw size={14} className="animate-spin" aria-hidden />
-                ) : (
-                  <Sparkles size={14} aria-hidden />
-                )}
+                <RefreshCw size={14} className={generatingNext ? 'animate-spin' : undefined} aria-hidden />
                 {generatingNext ? t('generating') : t('regenerate')}
               </button>
             </GaCard>
@@ -929,7 +923,7 @@ export default function V2StudentPracticeRunnerPage() {
               <button
                 type="button"
                 onClick={() => void handleSubmit()}
-                className="ga-ui flex w-full items-center justify-center gap-2 rounded-ga bg-ga-accent py-3.5 text-[14px] font-semibold text-ga-accent-ink shadow-lg transition-opacity hover:opacity-90"
+                className="ga-ui flex w-full items-center justify-center gap-2 rounded-ga-pill bg-ga-yellow py-3.5 text-[14px] font-semibold text-ga-ink shadow-ga-md transition-opacity hover:opacity-90"
               >
                 <Check size={17} aria-hidden />
                 {t('submit', { correct: correctCount, total: exercises.length })}
@@ -948,12 +942,12 @@ export default function V2StudentPracticeRunnerPage() {
               }}
             >
               <GaGlyph
-                icon={Trophy}
+                icon={Check}
                 size="lg"
                 tone={submitResult.scorePercent >= 60 ? 'green' : 'yellow'}
                 className="mx-auto mb-3"
               />
-              <p className="font-ga-display text-[24px] font-medium text-ga-ink lg:text-[30px]">
+              <p className="font-ga-display text-[24px] font-medium tabular-nums text-ga-ink lg:text-[30px]">
                 {submitResult.scorePercent}%
               </p>
               <p className="ga-ui mt-1 text-[13.5px] text-ga-muted">
@@ -973,8 +967,8 @@ export default function V2StudentPracticeRunnerPage() {
                   data-testid="back-to-tree"
                   className={
                     submitResult.scorePercent >= MASTERY_PERCENT
-                      ? 'ga-ui inline-flex min-h-10 items-center gap-2 rounded-ga bg-ga-accent px-5 py-2.5 text-[13.5px] font-semibold text-ga-accent-ink transition-opacity hover:opacity-90 lg:min-h-0'
-                      : 'ga-ui inline-flex min-h-10 items-center gap-2 rounded-ga border-2 border-ga-line bg-ga-card px-5 py-2.5 text-[13.5px] font-semibold text-ga-muted transition-colors hover:bg-ga-surface lg:min-h-0'
+                      ? 'ga-ui inline-flex min-h-10 items-center gap-2 rounded-ga-pill bg-ga-yellow px-5 py-2.5 text-[13.5px] font-semibold text-ga-ink shadow-ga-sm transition-opacity hover:opacity-90 lg:min-h-0'
+                      : 'ga-ui inline-flex min-h-10 items-center gap-2 rounded-ga-pill border-2 border-ga-line bg-ga-card px-5 py-2.5 text-[13.5px] font-semibold text-ga-muted transition-colors hover:bg-ga-surface lg:min-h-0'
                   }
                 >
                   <TreeDeciduous size={14} aria-hidden />
@@ -986,21 +980,17 @@ export default function V2StudentPracticeRunnerPage() {
                   disabled={generatingNext}
                   className={
                     submitResult.scorePercent >= MASTERY_PERCENT
-                      ? 'ga-ui inline-flex min-h-10 items-center gap-2 rounded-ga border-2 border-ga-line bg-ga-card px-5 py-2.5 text-[13.5px] font-semibold text-ga-muted transition-colors hover:bg-ga-surface disabled:opacity-60 lg:min-h-0'
-                      : 'ga-ui inline-flex min-h-10 items-center gap-2 rounded-ga bg-ga-accent px-5 py-2.5 text-[13.5px] font-semibold text-ga-accent-ink transition-opacity hover:opacity-90 disabled:opacity-60 lg:min-h-0'
+                      ? 'ga-ui inline-flex min-h-10 items-center gap-2 rounded-ga-pill border-2 border-ga-line bg-ga-card px-5 py-2.5 text-[13.5px] font-semibold text-ga-muted transition-colors hover:bg-ga-surface disabled:opacity-60 lg:min-h-0'
+                      : 'ga-ui inline-flex min-h-10 items-center gap-2 rounded-ga-pill bg-ga-yellow px-5 py-2.5 text-[13.5px] font-semibold text-ga-ink shadow-ga-sm transition-opacity hover:opacity-90 disabled:opacity-60 lg:min-h-0'
                   }
                 >
-                  {generatingNext ? (
-                    <RefreshCw size={14} className="animate-spin" aria-hidden />
-                  ) : (
-                    <Sparkles size={14} aria-hidden />
-                  )}
+                  <RefreshCw size={14} className={generatingNext ? 'animate-spin' : undefined} aria-hidden />
                   {generatingNext ? t('generating') : t('generateNext')}
                 </button>
                 <button
                   type="button"
                   onClick={() => router.push(`/v2/student/practice/${nodeId}`)}
-                  className="ga-ui inline-flex min-h-10 items-center gap-2 rounded-ga border-2 border-ga-line bg-ga-card px-5 py-2.5 text-[13.5px] font-semibold text-ga-muted transition-colors hover:bg-ga-surface lg:min-h-0"
+                  className="ga-ui inline-flex min-h-10 items-center gap-2 rounded-ga-pill border-2 border-ga-line bg-ga-card px-5 py-2.5 text-[13.5px] font-semibold text-ga-muted transition-colors hover:bg-ga-surface lg:min-h-0"
                 >
                   <ArrowLeft size={14} aria-hidden /> {t('otherSkill')}
                 </button>

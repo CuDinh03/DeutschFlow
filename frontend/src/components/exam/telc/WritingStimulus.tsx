@@ -19,7 +19,7 @@ export function WritingStimulus({ stimulus }: { stimulus: WritingStimulusData })
   return (
     <section
       aria-label={heading}
-      className="overflow-hidden rounded-ga border-[1.5px] border-ga-line-strong bg-ga-card"
+      className="overflow-hidden rounded-ga-md border-[1.5px] border-ga-line-strong bg-ga-card shadow-ga-sm"
     >
       <header className="flex items-center gap-2 border-b border-ga-line bg-ga-surface px-4 py-2.5">
         <Icon size={15} className="shrink-0 text-ga-muted" aria-hidden />

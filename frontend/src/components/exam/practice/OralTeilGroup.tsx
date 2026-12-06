@@ -58,9 +58,9 @@ export function OralTeilGroup({ provider = 'TELC', level = 'B1', ret }: Props) {
   const mockMinutes = Math.round(parts.reduce((s, p) => s + p.durationSec, 0) / 60)
 
   return (
-    <div data-testid="oral-group">
-      <div className="mb-2.5 flex items-center gap-2.5">
-        <GaGlyph icon={Mic} />
+    <div data-testid="oral-group" className="overflow-hidden rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm">
+      <div className="flex items-center gap-3 border-b border-ga-line bg-ga-surface-2/40 px-4 py-3 sm:px-5">
+        <GaGlyph icon={Mic} className="rounded-ga-sm" />
         <h3 lang="de" className="min-w-0 flex-1 font-ga-display text-ga-h3 text-ga-ink">
           Mündliche Prüfung
         </h3>
@@ -68,7 +68,7 @@ export function OralTeilGroup({ provider = 'TELC', level = 'B1', ret }: Props) {
           <span className="ga-ui shrink-0 text-ga-small tabular-nums text-ga-muted">{t('groupDone', { done: practised, total: parts.length })}</span>
         )}
       </div>
-      <div className="border-t border-ga-line">
+      <div>
         <OralRow
           icon={Layers}
           title={t('mockTitle')}
@@ -102,13 +102,15 @@ export function OralTeilGroup({ provider = 'TELC', level = 'B1', ret }: Props) {
           )
         })}
       </div>
-      <Link
-        href={ORAL_OTHER}
-        className="ga-ui mt-2 inline-flex min-h-9 items-center gap-1 text-ga-small font-semibold text-ga-navy underline decoration-1 underline-offset-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
-        data-testid="oral-other-link"
-      >
-        {t('other')} <ChevronRight size={14} aria-hidden />
-      </Link>
+      <div className="border-t border-ga-line bg-ga-surface-2/30 px-4 py-2.5 sm:px-5">
+        <Link
+          href={ORAL_OTHER}
+          className="ga-ui inline-flex min-h-9 items-center gap-1 text-ga-small font-semibold text-ga-navy underline decoration-1 underline-offset-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ga-focus"
+          data-testid="oral-other-link"
+        >
+          {t('other')} <ChevronRight size={14} aria-hidden />
+        </Link>
+      </div>
     </div>
   )
 }
@@ -121,16 +123,16 @@ export function OralHistory({ provider = 'TELC', level = 'B1', ret }: Props) {
   const rows = results.filter((r) => r.total != null).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6)
   if (rows.length === 0) return null
   return (
-    <div className="mt-6" data-testid="oral-history">
-      <h3 className="ga-ui mb-1 flex items-center gap-2 text-ga-body font-semibold text-ga-ink">
+    <div className="mt-5 overflow-hidden rounded-ga-md border border-ga-line bg-ga-card shadow-ga-sm" data-testid="oral-history">
+      <h3 className="ga-ui flex items-center gap-2 border-b border-ga-line bg-ga-surface-2/40 px-4 py-3 text-ga-body font-semibold text-ga-ink sm:px-5">
         <Mic size={16} aria-hidden /> {t('historyTitle')}
       </h3>
-      <div className="border-t border-ga-line">
+      <div>
         {rows.map((r) => (
           <Link
             key={r.sessionId}
             href={oralSessionHref(r.sessionId, ret)}
-            className="group ga-ui flex min-h-14 items-center gap-3.5 border-b border-ga-line px-1 py-2.5 transition-colors duration-150 hover:bg-ga-side-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ga-focus"
+            className="group ga-ui flex min-h-14 items-center gap-3.5 border-b border-ga-line px-4 py-3 transition-colors duration-150 last:border-b-0 hover:bg-ga-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ga-focus sm:px-5"
           >
             <span className="min-w-0 flex-1">
               <b className="block text-ga-body font-semibold text-ga-ink">{fmtd.date(r.createdAt)}</b>
@@ -195,10 +197,10 @@ function OralRow({
 }) {
   return (
     <div
-      className="group relative grid min-h-16 grid-cols-[36px_minmax(0,1fr)_18px] items-center gap-x-3.5 gap-y-1 border-b border-ga-line px-1 py-2.5 transition-colors duration-150 hover:bg-ga-side-active has-[a:focus-visible]:outline has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ga-focus sm:grid-cols-[36px_minmax(0,1fr)_150px_18px]"
+      className="group relative grid min-h-16 grid-cols-[36px_minmax(0,1fr)_18px] items-center gap-x-3.5 gap-y-1 border-b border-ga-line px-4 py-3 transition-colors duration-150 last:border-b-0 hover:bg-ga-surface-2 has-[a:focus-visible]:outline has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ga-focus sm:grid-cols-[36px_minmax(0,1fr)_150px_18px] sm:px-5"
       data-testid={testId}
     >
-      <GaGlyph icon={Icon} tone="plain" />
+      <GaGlyph icon={Icon} tone="plain" className="rounded-ga-sm" />
       <Link href={href} className="ga-ui min-w-0 text-ga-ink after:absolute after:inset-0 focus-visible:outline-none">
         <b className="block truncate text-ga-body font-semibold">{title}</b>
         <span className="block truncate text-ga-small text-ga-muted">{meta}</span>
