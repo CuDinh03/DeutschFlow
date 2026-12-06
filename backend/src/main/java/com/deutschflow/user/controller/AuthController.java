@@ -96,6 +96,9 @@ public class AuthController {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private JwtService jwtService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.deutschflow.common.security.AccessTokenRevocationService accessTokenRevocationService;
+
     // ─── Public endpoints ──────────────────────────────────────────────────────
 
     /**
@@ -375,12 +378,18 @@ public class AuthController {
 
     // ─── Authenticated endpoints ───────────────────────────────────────────────
 
-    /** 204 No Content — đăng xuất, revoke refresh tokens, xóa cookie. */
+    /** 204 No Content — đăng xuất, thu hồi ngay jti của access token hiện hành, revoke refresh tokens, xóa cookie. */
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@AuthenticationPrincipal User user,
                        HttpServletRequest httpRequest,
                        HttpServletResponse httpResponse) {
+        if (accessTokenRevocationService != null) {
+            Object claimsAttr = httpRequest.getAttribute(com.deutschflow.common.security.AuthTokenAttributes.CLAIMS);
+            if (claimsAttr instanceof io.jsonwebtoken.Claims claims && claims.getId() != null) {
+                accessTokenRevocationService.revokeJti(claims.getId());
+            }
+        }
         authService.logout(user.getId());
         clearSessionCookies(httpRequest, httpResponse);
     }
@@ -441,6 +450,9 @@ public class AuthController {
         }
         PasswordPolicy.requireStrongEnough(req.newPassword());
         passwordResetService.resetPassword(req.email(), req.code(), req.newPassword());
+        if (accessTokenRevocationService != null) {
+            accessTokenRevocationService.revokeAllIssuedBefore(req.email(), java.time.Instant.now());
+        }
     }
 
     // ─── Kích hoạt tài khoản do trung tâm tạo (unauthenticated, Q-09) ─────────

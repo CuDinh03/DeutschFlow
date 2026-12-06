@@ -1,5 +1,6 @@
 package com.deutschflow.speaking.ai;
 
+import com.deutschflow.common.security.AiPiiRedactor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,12 +23,13 @@ public class AiChatClientFactory {
     public OpenAiChatClient openAiChatClient(
             @Value("${app.ai.chat-provider:local}") String chatProvider,
             LocalAiChatClient localAiChatClient,
-            GroqChatClient groqChatClient) {
+            GroqChatClient groqChatClient,
+            AiPiiRedactor aiPiiRedactor) {
         String p = chatProvider == null ? "local" : chatProvider.trim().toLowerCase(Locale.ROOT);
-        // Phiên hỗ trợ chỉ-đọc: mọi đường chat qua bean này bị chặn trên thread hỗ trợ (GuardedOpenAiChatClient).
+        // Phiên hỗ trợ chỉ-đọc + ẩn danh PII trước khi gọi provider (GuardedOpenAiChatClient).
         if ("groq".equals(p)) {
-            return new GuardedOpenAiChatClient(groqChatClient);
+            return new GuardedOpenAiChatClient(groqChatClient, aiPiiRedactor);
         }
-        return new GuardedOpenAiChatClient(localAiChatClient);
+        return new GuardedOpenAiChatClient(localAiChatClient, aiPiiRedactor);
     }
 }

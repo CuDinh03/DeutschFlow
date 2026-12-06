@@ -94,6 +94,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final SupportSessionValidator supportSessionValidator;
     private final Duration adminMfaMaxAge;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private AccessTokenRevocationService accessTokenRevocationService;
+
+    void setAccessTokenRevocationService(AccessTokenRevocationService accessTokenRevocationService) {
+        this.accessTokenRevocationService = accessTokenRevocationService;
+    }
+
     // Eliminates 1 DB round-trip per authenticated request (S-2/B).
     // 60s TTL keeps staleness well below the JWT lifetime (15 min); stale role is already
     // accepted behaviour — backend re-verifies authorization in OrgGuard/service layer.
@@ -242,6 +249,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (!isAcceptedTokenType(typ, guestSubject, claims)) {
             log.warn("[JwtAuthFilter] Từ chối token typ={} (guestSubject={}) trên {}", typ, guestSubject, requestUri);
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token type not accepted");
+            return;
+        }
+
+        if (accessTokenRevocationService != null && accessTokenRevocationService.isRevoked(claims)) {
+            log.info("[JwtAuthFilter] Bỏ qua access token đã bị thu hồi (jti={} sub={}) trên {}",
+                    claims.getId(), subject, requestUri);
+            filterChain.doFilter(request, response);
             return;
         }
 
