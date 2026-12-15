@@ -16,8 +16,12 @@ import { SpotlightTarget, useSpotlightTour } from '@/components/guide/SpotlightT
 import { SPOTLIGHT_TARGETS } from '@/components/guide/spotlightTours'
 import { StarterChecklist } from '@/components/guide/StarterChecklist'
 import { ReminderSheet } from '@/components/guide/ReminderSheet'
+import { SponsorCard } from '@/components/ads/SponsorCard'
+import { AdEnergyCard } from '@/components/ads/AdEnergyCard'
+import { ClassAssignmentsCard } from '@/components/home/ClassAssignmentsCard'
+import { maybeRequestStoreReview } from '@/lib/storeReview'
 import { getDailyGoalMinutes } from '@/lib/dailyGoal'
-import { enableStudyReminder, REMINDER_HOUR } from '@/lib/studyReminder'
+import { disableStudyReminder, enableStudyReminder, REMINDER_HOUR } from '@/lib/studyReminder'
 import { profileApi } from '@/lib/profileApi'
 import { recordCoreDone } from '@/lib/activation'
 import { registerPushTokenIfGranted } from '@/hooks/usePushNotifications'
@@ -255,6 +259,14 @@ export default function DashboardScreen() {
     ]),
   )
 
+  useEffect(() => {
+    if (!data?.streakDays) return
+    void maybeRequestStoreReview({
+      streakDays: data.streakDays,
+      isBlocked: reminderOpen || Boolean(activeTourId),
+    })
+  }, [data?.streakDays, reminderOpen, activeTourId])
+
   // CORE_DONE (spec §2.1, I-4): trả lời sheet nhắc học — bật HAY từ chối — là đi hết luồng
   // onboarding. Chỉ lần trả lời ĐẦU TIÊN mới tính; server idempotent nên gọi thừa cũng vô hại.
   function markCoreDoneIfFirstAnswer() {
@@ -275,9 +287,12 @@ export default function DashboardScreen() {
       // Đợt 6 (§4.7 M10): cho server biết giờ nhắc để nhắc chuỗi + lifecycle đúng giờ này thay 18h.
       // Best-effort — lịch cục bộ 20:00 đã đặt xong ở trên; server hỏng thì lần bật sau ghi lại.
       profileApi.update({ reminderHourLocal: REMINDER_HOUR }).catch(() => undefined)
-      // Quyền vừa được cấp → lấy push token luôn. Không gọi ở đây thì thiết bị
-      // phải chờ tới lần đăng nhập kế tiếp mới đăng ký được (F-14).
-      void registerPushTokenIfGranted()
+      // Quyền vừa được cấp → lấy push token luôn. Khi thiết bị thật đã đăng ký remote push
+      // thành công, server DailyNotificationJob sẽ gửi STREAK_REMINDER đúng giờ reminderHourLocal
+      // (và tự bỏ qua nếu học viên đã học hôm đó) → gỡ lịch local 20:00 để không double-ping.
+      void registerPushTokenIfGranted().then((registered) => {
+        if (registered) void disableStudyReminder()
+      })
       return
     }
 
@@ -419,6 +434,9 @@ export default function DashboardScreen() {
             />
           ) : null}
 
+          {/* BF-09: Bài giao lớp & thông tin trung tâm cho học viên B2B2C ngay trên màn Hôm nay */}
+          <ClassAssignmentsCard />
+
           {/* Heute (cụm 2, thiết kế 02/09): việc hôm nay từ /today/me — sửa lỗi
               đến hạn + nói/từ vựng theo gợi ý. Thẻ Ôn SRS ngay dưới là "việc"
               thứ tư, giữ nguyên vì nó là mỏ neo tour (homeSrsCard). */}
@@ -467,6 +485,8 @@ export default function DashboardScreen() {
             <ContinueLearning nodes={roadmapNodes} />
           </View>
 
+          <AdEnergyCard />
+
           {!isPro && !trialActive && PAYWALL_ENABLED ? (
             <Card
               onPress={() => router.push('/(student)/upgrade')}
@@ -496,6 +516,8 @@ export default function DashboardScreen() {
               </View>
             </Card>
           ) : null}
+
+          <SponsorCard />
         </MotiView>
       )}
 

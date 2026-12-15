@@ -5,6 +5,7 @@ import { identifyUser, resetAnalytics } from '@/lib/analytics'
 import { clearDeviceSessionState } from '@/lib/deviceSessionState'
 import { runCleanupBestEffort } from '@/lib/bestEffort'
 import { queryClient } from '@/lib/queryClient'
+import { useAdStore } from '@/stores/useAdStore'
 
 export type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN'
 
@@ -61,6 +62,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     const meRes = await api.get<AuthUser>('/auth/me')
     set({ user: meRes.data, isLoggedIn: true })
     identifyUser(meRes.data.id, { role: meRes.data.role })
+    void useAdStore.getState().fetchConfig()
   },
 
   logout: async () => {

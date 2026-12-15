@@ -17,6 +17,7 @@ import { useTourStore } from '@/stores/useTourStore'
 import { useStarterStore } from '@/stores/useStarterStore'
 import { useChatOutboxStore } from '@/stores/useChatOutboxStore'
 import { useSrsOfflineStore } from '@/stores/useSrsOfflineStore'
+import { useAdStore } from '@/stores/useAdStore'
 import { clearActiveSession } from './activeSession'
 import { clearDailyGoalMinutes } from './dailyGoal'
 import { clearOnboardingDraft } from './onboardingDraft'
@@ -52,6 +53,7 @@ export async function clearDeviceSessionState(): Promise<void> {
     clearDeliveredNotifications(),
     Promise.resolve().then(() => useChatOutboxStore.getState().clear()),
     Promise.resolve().then(() => useSrsOfflineStore.getState().clear()),
+    Promise.resolve().then(() => useAdStore.getState().reset()),
     clearActiveSession(),
   ])
 }

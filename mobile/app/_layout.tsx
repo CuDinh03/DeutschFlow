@@ -28,6 +28,7 @@ import { usePlanStore } from '@/stores/usePlanStore'
 import { useSrsOfflineStore } from '@/stores/useSrsOfflineStore'
 import { useChatOutboxStore } from '@/stores/useChatOutboxStore'
 import { useTourStore } from '@/stores/useTourStore'
+import { useAdStore } from '@/stores/useAdStore'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import { queryClient } from '@/lib/queryClient'
 import { getAccessToken } from '@/lib/auth'
@@ -42,6 +43,7 @@ import { AppPrivacyShield } from '@/components/AppPrivacyShield'
 import { useMaintenanceStore } from '@/stores/useMaintenanceStore'
 import { AiConsentHost } from '@/components/AiConsentSheet'
 import { MinorAudioBlockedHost } from '@/components/MinorAudioBlockedSheet'
+import { AiEnergyHost } from '@/components/ads/AiEnergySheet'
 import { PostHogProvider } from 'posthog-react-native'
 import { posthog, setSubscriptionTier } from '@/lib/analytics'
 
@@ -168,6 +170,9 @@ function RootLayout() {
         useChatOutboxStore.getState().flush()
         // Bắt kịp trạng thái bảo trì khi quay lại app (bật/tắt trong lúc nền).
         void useMaintenanceStore.getState().refresh()
+        if (useAuthStore.getState().isLoggedIn) {
+          void useAdStore.getState().fetchConfig()
+        }
       }
     })
     return () => sub.remove()
@@ -184,6 +189,7 @@ function RootLayout() {
       if (token) {
         await fetchMe()
         await fetchPlan()
+        void useAdStore.getState().fetchConfig()
       } else {
         useAuthStore.setState({ isLoading: false })
       }
@@ -235,6 +241,8 @@ function RootLayout() {
             <AiConsentHost />
             {/* 403 MINOR_AUDIO_BLOCKED (DEC-22/D8) — presented on demand via presentMinorAudioBlocked(). */}
             <MinorAudioBlockedHost />
+            {/* Rewarded Ad top-up sheet (Wave 3) — chỉ mở khi server bật app.ads.enabled=true cho DEFAULT. */}
+            <AiEnergyHost />
           </QueryClientProvider>
         </ThemeProvider>
       </SafeAreaProvider>

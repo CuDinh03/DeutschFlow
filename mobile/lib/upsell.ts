@@ -5,6 +5,9 @@ import { hasRenewingAiAllowance, usePlanStore } from '@/stores/usePlanStore'
 import { isOrgBudgetError, isQuotaExceededError, isTrialExpiredError, quotaExceededMessage } from '@/lib/quota'
 import { presentMinorAudioBlocked } from '@/lib/minorAudio'
 import { PAYWALL_ENABLED, PRO_UNLOCKED_FREE } from '@/lib/paywall'
+import { useAdStore } from '@/stores/useAdStore'
+import { isAdEligible, remainingRewardedToday } from '@/lib/ads/adPolicy'
+import { presentAiEnergySheet } from '@/lib/ads/aiEnergyPrompt'
 
 /**
  * Central handler for errors from AI calls.
@@ -52,6 +55,28 @@ export function handleAiError(error: unknown, fallbackTitle = 'Lỗi'): void {
     if (hasRenewingAiAllowance(usePlanStore.getState().plan) && !isTrialExpiredError(error)) {
       Alert.alert('Hết lượt AI hôm nay', RENEWING_QUOTA_MESSAGE, [{ text: 'Đã hiểu' }])
       return
+    }
+    // Nhóm DEFAULT hết trial khi server bật Rewarded Ad: mở AiEnergySheet cho xem 1 quảng cáo nhận
+    // thêm token AI song song nút Nâng cấp PRO (khi app.ads.enabled=false sẽ tự rơi về Alert cũ).
+    const currentPlan = usePlanStore.getState().plan
+    const adConfig = useAdStore.getState().config
+    const remainingAds = remainingRewardedToday(adConfig)
+    if (
+      !PRO_UNLOCKED_FREE &&
+      adConfig?.enabled &&
+      adConfig.eligible &&
+      remainingAds > 0 &&
+      isAdEligible(currentPlan)
+    ) {
+      const shown = presentAiEnergySheet({
+        placement: 'AI_QUOTA_WALL',
+        message: quotaExceededMessage(error) ?? undefined,
+        rewardTokensPerView: adConfig.rewardTokensPerView,
+        remainingTodayAds: remainingAds,
+        rewardDailyCap: adConfig.rewardDailyCap,
+        adBonusRemaining: adConfig.adBonusRemaining,
+      })
+      if (shown) return
     }
     // On the iOS free build there is no purchase path, so the server's message (which may mention the
     // trial / "nâng cấp") is replaced with a neutral fair-use notice — no steering to buy (App Store 2.1(b)).
