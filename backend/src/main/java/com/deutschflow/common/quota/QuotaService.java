@@ -285,6 +285,7 @@ public class QuotaService {
             return;
         }
         if (!isWalletPlan(row.planCode)) {
+            debitAdDailyWalletIfPresent(userId, totalTokens, now);
             return;
         }
 
@@ -346,7 +347,21 @@ public class QuotaService {
             lastAccruedTo = loadWalletLastAccrualLocalDate(userId);
             currentBalance = loadWalletBalanceOrZero(userId);
         }
-        return snapshotFrom(row, usedToday, lastAccruedTo, currentBalance, now);
+        QuotaSnapshot base = snapshotFrom(row, usedToday, lastAccruedTo, currentBalance, now);
+        if (!base.unlimitedInternal() && !isWalletPlan(row.planCode)) {
+            long adBonus = loadAdBonusRemainingOrZero(userId, now);
+            if (adBonus > 0L) {
+                return new QuotaSnapshot(
+                        base.planCode(), false,
+                        base.vnPeriodStartInclusive(), base.vnPeriodEndExclusive(),
+                        base.dailyTokenGrant(), base.usedToday(),
+                        base.walletBalance(), base.walletCap(),
+                        base.remainingSpendable() + adBonus,
+                        base.subscriptionStartsAtUtc(), base.subscriptionEndsAtUtc()
+                );
+            }
+        }
+        return base;
     }
 
     /**
@@ -555,6 +570,7 @@ public class QuotaService {
             );
         }
 
+        long adBonus = loadAdBonusRemainingOrZero(userId, now);
         return new QuotaSnapshot(
                 row.planCode(),
                 false,
@@ -563,10 +579,45 @@ public class QuotaService {
                 usedToday,
                 0L,
                 0L,
-                0L,
+                adBonus,
                 row.startsAt(),
                 row.endsAtExclusive()
         );
+    }
+
+    /**
+     * Số dư token thưởng từ Rewarded Ad trong ngày VN hiện tại (V392 {@code user_ad_daily_wallets}).
+     * Fail-safe trả 0 nếu user chưa từng xem quảng cáo (hoặc bảng chưa tồn tại trong test mock).
+     */
+    private long loadAdBonusRemainingOrZero(long userId, Instant now) {
+        try {
+            Long rem = jdbcTemplate.queryForObject(
+                    """
+                            SELECT GREATEST(0, granted_tokens - spent_tokens)
+                            FROM user_ad_daily_wallets
+                            WHERE user_id = ? AND vn_day = ?
+                            """,
+                    Long.class, userId, Date.valueOf(QuotaVnCalendar.localDateOf(now)));
+            return rem == null ? 0L : Math.max(0L, rem);
+        } catch (Exception ignored) {
+            return 0L;
+        }
+    }
+
+    private void debitAdDailyWalletIfPresent(long userId, long totalTokens, Instant now) {
+        if (totalTokens <= 0L) return;
+        try {
+            jdbcTemplate.update(
+                    """
+                            UPDATE user_ad_daily_wallets
+                            SET spent_tokens = LEAST(granted_tokens, spent_tokens + ?),
+                                updated_at = CURRENT_TIMESTAMP
+                            WHERE user_id = ? AND vn_day = ? AND granted_tokens > spent_tokens
+                            """,
+                    totalTokens, userId, Date.valueOf(QuotaVnCalendar.localDateOf(now)));
+        } catch (Exception ignored) {
+            /* Không cản luồng chính nếu user không có ví ad hoặc môi trường mock */
+        }
     }
 
     private static QuotaSnapshot emptySnapshot(Instant now, String code) {
