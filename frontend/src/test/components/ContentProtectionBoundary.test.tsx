@@ -9,6 +9,7 @@ vi.mock('@/stores/useUserStore', () => ({
 }))
 
 import { ContentProtectionBoundary } from '@/components/security/ContentProtectionBoundary'
+import { isPublicUnprotectedPath } from '@/lib/publicProtectionBypass'
 
 describe('ContentProtectionBoundary — chống sao chép, chụp & quay màn hình toàn web (mở riêng cho Owner)', () => {
   it('chặn copy và contextmenu trên văn bản nhưng giữ nguyên thao tác trong textarea viết bài', () => {
@@ -114,5 +115,86 @@ describe('ContentProtectionBoundary — chống sao chép, chụp & quay màn h�
     fireEvent.keyDown(window, { key: 'PrintScreen' })
     fireEvent.blur(window)
     expect(screen.queryByTestId('content-privacy-shield')).toBeNull()
+  })
+
+  it('tắt hoàn toàn vân nước, chặn copy và Blur Shield khi disabled=true (trang công khai) nhưng vẫn truyền ownerBypass cho lớp con', () => {
+    render(
+      <ContentProtectionBoundary mode="strict" disabled enableShieldInTest>
+        <p data-testid="public-copy">Nội dung công khai được phép sao chép</p>
+      </ContentProtectionBoundary>,
+    )
+
+    expect(document.querySelector('[data-df-watermark="true"]')).toBeNull()
+    const pub = screen.getByTestId('public-copy')
+    const copyEvent = new Event('copy', { bubbles: true, cancelable: true })
+    pub.dispatchEvent(copyEvent)
+    expect(copyEvent.defaultPrevented).toBe(false)
+
+    fireEvent.blur(window)
+    expect(screen.queryByTestId('content-privacy-shield')).toBeNull()
+  })
+
+  it('disabled=true ở lớp gốc KHÔNG chặn lớp ContentProtectionBoundary con kích hoạt khi vào phòng thi', () => {
+    render(
+      <ContentProtectionBoundary mode="strict" disabled enableShieldInTest>
+        <ContentProtectionBoundary mode="strict" enableShieldInTest>
+          <p data-testid="inner-exam">Đề thi thử cần được bảo vệ</p>
+        </ContentProtectionBoundary>
+      </ContentProtectionBoundary>,
+    )
+
+    const exam = screen.getByTestId('inner-exam')
+    const copyEvent = new Event('copy', { bubbles: true, cancelable: true })
+    exam.dispatchEvent(copyEvent)
+    expect(copyEvent.defaultPrevented).toBe(true)
+
+    fireEvent.blur(window)
+    expect(screen.getByTestId('content-privacy-shield')).not.toBeNull()
+  })
+
+  it('isPublicUnprotectedPath chỉ mở trang công khai & trang chia sẻ, vẫn khóa khu sau đăng nhập và phòng thi thử', () => {
+    const publicPaths = [
+      '/',
+      '/en',
+      '/de/',
+      '/free-grade/',
+      '/chi-phi',
+      '/trung-tam/',
+      '/en/schools',
+      '/hoc-nghe/',
+      '/en/vocational-training/',
+      '/cam-nang/',
+      '/cam-nang/phong-van-tieng-duc-nghe-bep/',
+      '/phong-van/',
+      '/de/phong-van/pflege/',
+      '/luyen-thi/telc-b1/',
+      '/report/abc123/',
+      '/certificate/xyz789/',
+      '/v2/login',
+      '/v2/register',
+      '/v2/verify-email',
+      '/v2/onboarding',
+      '/v2/onboarding/',
+    ]
+    for (const p of publicPaths) {
+      expect(isPublicUnprotectedPath(p), p).toBe(true)
+    }
+
+    const protectedPaths = [
+      '/v2/onboarding/mock-exam',
+      '/v2/student',
+      '/v2/student/mock-exam/oral',
+      '/v2/teacher/classes',
+      '/v2/org/dashboard',
+      '/v2/admin',
+      '/v2/profile',
+      '/v2/payment',
+      '/phieu/abc123/',
+      null,
+      undefined,
+    ]
+    for (const p of protectedPaths) {
+      expect(isPublicUnprotectedPath(p), String(p)).toBe(false)
+    }
   })
 })

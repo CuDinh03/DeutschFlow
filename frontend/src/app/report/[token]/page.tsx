@@ -9,6 +9,7 @@ import { GaBtn } from '@/components/ui-v2/GaBtn'
 import { GaGlyphMark } from '@/components/ui-v2/GaGlyphMark'
 import { LandingHeader } from '@/components/landing-v2/LandingHeader'
 import { LandingFooter } from '@/components/landing-v2/LandingFooter'
+import { AppStoreQrBox } from '@/components/landing-v2/AppStoreQr'
 import { START_HREF } from '@/components/landing-v2/links'
 import { serverBackendFetch } from '@/lib/serverBackend'
 
@@ -84,6 +85,14 @@ export default async function GradeReportPage({ params }: { params: { token: str
             </GaBtn>
           </div>
         </div>
+
+        <AppStoreQrBox
+          placement="report_page"
+          compact
+          title="Luyện viết và nói tiếng Đức trên iPhone"
+          description="Quét mã QR bằng iPhone để tải ứng dụng chính thức trên App Store và tiếp tục ôn tập mỗi ngày."
+          className="mt-4"
+        />
 
         <p className="mt-6 text-center text-ga-caption text-ga-muted">
           Báo cáo được tạo bằng AI trên myDeutschFlow, điểm chỉ để tham khảo, không liên kết với Goethe-Institut hay telc.

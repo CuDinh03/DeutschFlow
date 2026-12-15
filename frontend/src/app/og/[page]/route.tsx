@@ -26,8 +26,15 @@ export async function GET(req: Request, { params }: { params: { page: string } }
       return renderOg(<TextCard eyebrow={s.cap} lead={s.title} em={s.titleEm} />)
     }
     case 'free-grade':
-      // Trang chấm thử chỉ có tiếng Việt (SEO 3e, 13/11/2026).
-      return renderOg(<TextCard eyebrow="Schreiben B1 · Miễn phí" lead="Chấm thử bài viết tiếng Đức" em="bằng AI." sub="Điểm và nhận xét theo tiêu chí Goethe/telc trong 15 giây, không cần đăng ký." />)
+      // Trang chấm thử chỉ có tiếng Việt (SEO 3e, 13/11/2026; đồng bộ Sổ lời hứa AC-AUX-86/91).
+      return renderOg(
+        <TextCard
+          eyebrow="Schreiben B1 · Miễn phí"
+          lead="Chấm thử bài viết tiếng Đức"
+          em="bằng AI."
+          sub="AI chấm theo thang 100 và nhận xét ngữ pháp, từ vựng, nội dung, bố cục. Không cần tạo tài khoản."
+        />,
+      )
     case 'phong-van': {
       const o = t.occupationPages.index
       return renderOg(<TextCard eyebrow={o.cap} lead={o.title} sub={o.intro} />)

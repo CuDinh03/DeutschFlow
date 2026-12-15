@@ -187,6 +187,29 @@ export default function ExamHubPage() {
               </ul>
             </section>
           ))}
+
+          {/* Lối sang chương trình B2B cho giáo viên và trung tâm dạy luyện thi */}
+          <section
+            aria-labelledby="exam-schools-cta"
+            className="flex flex-col justify-between gap-5 rounded-ga-xl border border-ga-border-strong bg-ga-card p-6 shadow-ga-sm sm:p-7 md:flex-row md:items-center"
+          >
+            <div className="max-w-[640px]">
+              <p className="text-ga-eyebrow uppercase text-ga-muted">Dành cho giáo viên &amp; trung tâm</p>
+              <h2 id="exam-schools-cta" className="mt-1.5 font-ga-display text-ga-h2 text-ga-ink">
+                Dạy luyện thi cho cả lớp?
+              </h2>
+              <p className="mt-2 text-ga-small text-ga-muted">
+                Giao đề, để AI chấm nháp bài viết của cả lớp, giáo viên duyệt và chốt điểm, theo dõi tiến độ từng học viên với 2 tuần chạy thử miễn phí.
+              </p>
+            </div>
+            <GaBtn asChild variant="ink" size="lg" className="min-h-11 w-full shrink-0 md:w-auto">
+              <Link href="/trung-tam/#dat-lich">
+                <YellowSq />
+                Tìm hiểu cho trung tâm
+                <ArrowRight size={15} aria-hidden />
+              </Link>
+            </GaBtn>
+          </section>
         </div>
       </main>
       <LandingFooter />

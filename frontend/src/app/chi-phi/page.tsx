@@ -7,6 +7,7 @@ import { ogImage } from '@/lib/ogImage'
 import { breadcrumbStructuredData } from '@/lib/homeStructuredData'
 import { GaBtn } from '@/components/ui-v2/GaBtn'
 import { PublicShell } from '@/components/landing-v2/PublicShell'
+import { AppStoreQrBox } from '@/components/landing-v2/AppStoreQr'
 import { APP_STORE_URL, START_HREF } from '@/components/landing-v2/links'
 import {
   ANDROID_NOTE,
@@ -157,6 +158,13 @@ export default function ChiPhiPage() {
         ))}
       </div>
       <p className="mt-5 max-w-[860px] text-ga-small text-ga-muted">{PLANS_FOOTNOTE}</p>
+
+      <AppStoreQrBox
+        placement="pricing_qr"
+        title="Đang xem trên máy tính? Quét mã QR bằng iPhone để đăng ký gói"
+        description="Gói Pro và Tăng tốc hiện mua trực tiếp qua App Store trên iPhone. Quét mã bằng camera iPhone để mở ứng dụng ngay, tài khoản đồng bộ giữa máy tính và điện thoại."
+        className="mt-6 max-w-[860px]"
+      />
 
       <aside
         aria-label={ANDROID_NOTE.title}

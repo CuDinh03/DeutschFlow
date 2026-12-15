@@ -13,7 +13,7 @@ import { NativeAuthProvider } from '@/providers/NativeAuthProvider'
 import { MotionProvider } from '@/providers/MotionProvider'
 import { AuthRecoveryDialog } from '@/components/auth/AuthRecoveryDialog'
 import { MaintenanceOverlay } from '@/components/system/MaintenanceOverlay'
-import { ContentProtectionBoundary } from '@/components/security/ContentProtectionBoundary'
+import { RootContentProtection } from '@/components/security/RootContentProtection'
 import { OWNER_CAPTURE_HEADER } from '@/lib/ownerCapture'
 import { SITE_URL } from '@/lib/siteUrl'
 import { ogImage } from '@/lib/ogImage'
@@ -150,9 +150,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <PostHogProvider>
             <NativeAuthProvider>
               <MotionProvider>
-                <ContentProtectionBoundary mode="strict" ownerBypass={ownerBypass}>
+                <RootContentProtection ownerBypass={ownerBypass}>
                   {children}
-                </ContentProtectionBoundary>
+                </RootContentProtection>
                 <AuthRecoveryDialog />
                 {/* Màn chặn bảo trì toàn cục — cùng pattern mount với AuthRecoveryDialog
                     (interceptor bắn tín hiệu vào store, overlay render theo store). */}

@@ -26,6 +26,11 @@ export interface ContentProtectionBoundaryProps {
    * Tuyệt đối không đọc từ `localStorage` hay cookie thường để không ai giả mạo được từ phía client.
    */
   ownerBypass?: boolean
+  /**
+   * Tắt lớp bảo vệ tại nút này (dùng cho trang công khai ngoài vùng học/thi) nhưng VẪN giữ
+   * `ProtectionTreeContext` để truyền `ownerBypass` xuống các lớp `ContentProtectionBoundary` con.
+   */
+  disabled?: boolean
   /** Nhãn ngữ cảnh bổ sung trên vân nước (VD: mã đề / phiên thi). */
   watermarkContext?: string | null
   /** Bật kiểm thử Blur Shield trong môi trường unit test (`NODE_ENV === 'test'`). */
@@ -200,6 +205,7 @@ export function ContentProtectionBoundary({
   children,
   mode = 'workspace',
   ownerBypass = false,
+  disabled = false,
   watermarkContext = null,
   enableShieldInTest = false,
   onViolation,
@@ -207,9 +213,10 @@ export function ContentProtectionBoundary({
   const parent = React.useContext(ProtectionTreeContext)
   const effectiveOwnerBypass = parent.ownerBypass || ownerBypass
   const isStrict = mode === 'strict'
-  // Chỉ lớp bảo vệ ngoài cùng đăng ký listener toàn cục & vẽ vân nước để không nhân đôi.
-  const ownsBaseListeners = !effectiveOwnerBypass && !parent.hasParentGuard
-  const ownsStrictListeners = !effectiveOwnerBypass && isStrict && !parent.hasParentStrict
+  // Chỉ lớp bảo vệ ngoài cùng đang bật mới đăng ký listener toàn cục & vẽ vân nước để không nhân đôi.
+  const isInactive = effectiveOwnerBypass || disabled
+  const ownsBaseListeners = !isInactive && !parent.hasParentGuard
+  const ownsStrictListeners = !isInactive && isStrict && !parent.hasParentStrict
 
   const user = useUserStore((s) => s.user)
   const [shieldReason, setShieldReason] = React.useState<'blur' | 'capture' | null>(null)
@@ -220,7 +227,7 @@ export function ContentProtectionBoundary({
 
   const [stampDate, setStampDate] = React.useState('')
   React.useEffect(() => {
-    if (effectiveOwnerBypass) return
+    if (isInactive) return
     setMounted(true)
     const fmt = () => {
       const d = new Date()
@@ -230,9 +237,9 @@ export function ContentProtectionBoundary({
     fmt()
     const id = window.setInterval(fmt, 60_000)
     return () => window.clearInterval(id)
-  }, [effectiveOwnerBypass])
+  }, [isInactive])
 
-  const support = mounted && !effectiveOwnerBypass ? getSupportSession() : null
+  const support = mounted && !isInactive ? getSupportSession() : null
   const watermarkLines = React.useMemo(() => {
     const copy = COPY[currentUiLocale()]
     if (support) {
@@ -499,14 +506,15 @@ export function ContentProtectionBoundary({
   const nextContextValue = React.useMemo<ProtectionTreeState>(
     () => ({
       ownerBypass: effectiveOwnerBypass,
-      hasParentGuard: !effectiveOwnerBypass && (parent.hasParentGuard || true),
-      hasParentStrict: !effectiveOwnerBypass && (parent.hasParentStrict || isStrict),
+      hasParentGuard: !effectiveOwnerBypass && (parent.hasParentGuard || !disabled),
+      hasParentStrict: !effectiveOwnerBypass && (parent.hasParentStrict || (!disabled && isStrict)),
     }),
-    [effectiveOwnerBypass, parent.hasParentGuard, parent.hasParentStrict, isStrict],
+    [effectiveOwnerBypass, disabled, parent.hasParentGuard, parent.hasParentStrict, isStrict],
   )
 
-  // Chủ dự án (ADMIN đã xác thực chữ ký RS256): mở hoàn toàn chụp, quay màn hình, sao chép & DevTools.
-  if (effectiveOwnerBypass) {
+  // Chủ dự án (ADMIN đã xác thực chữ ký RS256) hoặc trang công khai (`disabled=true`):
+  // bỏ toàn bộ khóa/vân nước/Blur Shield, vẫn truyền `ownerBypass` xuống các boundary con.
+  if (isInactive) {
     return (
       <ProtectionTreeContext.Provider value={nextContextValue}>
         {children}

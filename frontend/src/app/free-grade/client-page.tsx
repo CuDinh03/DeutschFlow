@@ -14,6 +14,7 @@ import { GaInput } from '@/components/ui-v2/GaInput'
 import { useTracking } from '@/hooks/useTracking'
 import { B2B_EVENT } from '@/lib/analytics/b2bEvents'
 import { START_HREF } from '@/components/landing-v2/links'
+import { AppStoreQrBox } from '@/components/landing-v2/AppStoreQr'
 
 const MIN_CHARS = 50
 const MAX_CHARS = 3000
@@ -261,6 +262,15 @@ export default function FreeGradeClientPage() {
               <div className="mt-5 rounded-ga-md bg-ga-surface-2 p-4 text-ga-small text-ga-muted">
                 <span className="font-semibold text-ga-ink">Là giáo viên?</span> Ở trung tâm dùng myDeutschFlow, AI
                 chấm nháp bài cả lớp, giáo viên xem lại và chốt điểm, theo dõi tiến độ từng học viên.
+                <div className="mt-2.5">
+                  <Link
+                    href="/trung-tam/#dat-lich"
+                    className="inline-flex items-center gap-1 font-semibold text-ga-navy underline decoration-ga-yellow decoration-2 underline-offset-4 hover:decoration-ga-ink"
+                  >
+                    Tìm hiểu chương trình cho trung tâm
+                    <ArrowRight size={14} aria-hidden />
+                  </Link>
+                </div>
               </div>
             </div>
           )}
@@ -299,6 +309,12 @@ function ResultCard({ result }: { result: FreeGradeResult }) {
         </Link>
       </GaBtn>
       <p className="px-1 text-center text-ga-caption text-ga-muted">{RESULT_NOTE}</p>
+      <AppStoreQrBox
+        placement="free_grade_result"
+        compact
+        title="Luyện tiếp trên ứng dụng iPhone"
+        description="Quét mã QR bằng iPhone để luyện nói, ôn từ vựng và làm đề telc B1 ngay trên điện thoại."
+      />
     </div>
   )
 }
