@@ -64,8 +64,8 @@ public class DailyNotificationJob {
                     // Đợt 6 (V337): giờ nhắc chuỗi = users.reminder_hour_local nếu người dùng đã chọn, không thì 18h;
                     // ngày đã có tin lifecycle (lifecycle_sends) thì bỏ nhắc chuỗi — luật hợp nhất §4.7.
                     int streakHour = streakHourFor(row.get("reminder_hour_local"));
-                    if (currentHour == REVIEW_DUE_HOUR) sendReviewDueIfNeeded(userId);
-                    if (currentHour == streakHour && !hasLifecycleSendToday(userId, tz)) sendStreakReminderIfNeeded(userId);
+                    if (currentHour == REVIEW_DUE_HOUR) sendReviewDueIfNeeded(userId, tz);
+                    if (currentHour == streakHour && !hasLifecycleSendToday(userId, tz)) sendStreakReminderIfNeeded(userId, tz);
                 } catch (Exception e) {
                     log.warn("[DailyNotificationJob] Error processing user {}: {}", userId, e.getMessage());
                 }
@@ -98,7 +98,12 @@ public class DailyNotificationJob {
         }
     }
 
-    private void sendReviewDueIfNeeded(long userId) {
+    /** Mốc 00:00 hôm nay theo múi giờ người dùng — tránh lệch ngày khi server/DB chạy UTC. */
+    static java.time.Instant userDayStart(ZoneId tz) {
+        return ZonedDateTime.now(tz).toLocalDate().atStartOfDay(tz).toInstant();
+    }
+
+    private void sendReviewDueIfNeeded(long userId, ZoneId tz) {
         // Count due cards in the canonical FSRS SRS table (vocab_review_schedule, V110).
         // The previous query targeted "review_queue" — a table that has never existed in any
         // migration — so this whole branch was throwing every hour the job fired. vocab_review_schedule
@@ -109,13 +114,14 @@ public class DailyNotificationJob {
                 Integer.class, userId);
 
         if (dueCount != null && dueCount > 0) {
-            // Check if we already sent a REVIEW_DUE today (avoid duplicates)
+            java.sql.Timestamp dayStartTs = java.sql.Timestamp.from(userDayStart(tz));
+            // Check if we already sent a REVIEW_DUE today in the user's timezone (avoid duplicates)
             Long alreadySent = jdbcTemplate.queryForObject(
                     """
                     SELECT COUNT(*) FROM user_notifications
                     WHERE recipient_user_id = ? AND notification_type = 'REVIEW_DUE'
-                      AND created_at >= CURRENT_DATE
-                    """, Long.class, userId);
+                      AND created_at >= ?
+                    """, Long.class, userId, dayStartTs);
 
             if (alreadySent == null || alreadySent == 0) {
                 userNotificationService.onReviewDue(userId, dueCount);
@@ -124,50 +130,51 @@ public class DailyNotificationJob {
         }
     }
 
-    private void sendStreakReminderIfNeeded(long userId) {
-        // Check if user has any activity today (XP events or session progress)
+    private void sendStreakReminderIfNeeded(long userId, ZoneId tz) {
+        java.sql.Timestamp dayStartTs = java.sql.Timestamp.from(userDayStart(tz));
+        // Check if user has any activity today in their own timezone
         Long activityToday = jdbcTemplate.queryForObject(
                 """
                 SELECT COUNT(*) FROM user_xp_events
-                WHERE user_id = ? AND created_at >= CURRENT_DATE
-                """, Long.class, userId);
+                WHERE user_id = ? AND created_at >= ?
+                """, Long.class, userId, dayStartTs);
 
         if (activityToday != null && activityToday > 0) {
             return; // User already studied today — no reminder needed
         }
 
-        // Check if already sent today
+        // Check if already sent today in their own timezone
         Long alreadySent = jdbcTemplate.queryForObject(
                 """
                 SELECT COUNT(*) FROM user_notifications
                 WHERE recipient_user_id = ? AND notification_type = 'STREAK_REMINDER'
-                  AND created_at >= CURRENT_DATE
-                """, Long.class, userId);
+                  AND created_at >= ?
+                """, Long.class, userId, dayStartTs);
 
         if (alreadySent != null && alreadySent > 0) {
             return;
         }
 
         // Compute current streak (simplified — just count consecutive days with XP events)
-        int streak = computeSimpleStreak(userId);
+        int streak = computeSimpleStreak(userId, tz);
         userNotificationService.onStreakReminder(userId, streak);
         log.debug("[DailyNotificationJob] STREAK_REMINDER sent to user {} — streak={}", userId, streak);
     }
 
-    private int computeSimpleStreak(Long userId) {
+    private int computeSimpleStreak(Long userId, ZoneId tz) {
         try {
             List<java.sql.Date> dates = jdbcTemplate.queryForList(
                     """
                     SELECT d FROM (
-                        SELECT DATE(created_at) AS d, COUNT(*) as cnt 
+                        SELECT DATE(created_at AT TIME ZONE ?) AS d, COUNT(*) as cnt 
                         FROM user_xp_events
                         WHERE user_id = ? 
-                        GROUP BY DATE(created_at)
+                        GROUP BY DATE(created_at AT TIME ZONE ?)
                     ) sub WHERE cnt >= 2 ORDER BY d DESC LIMIT 60
-                    """, java.sql.Date.class, userId);
+                    """, java.sql.Date.class, tz.getId(), userId, tz.getId());
             if (dates.isEmpty()) return 0;
 
-            java.time.LocalDate prev = java.time.LocalDate.now();
+            java.time.LocalDate prev = java.time.LocalDate.now(tz);
             if (!dates.contains(java.sql.Date.valueOf(prev))) {
                 prev = prev.minusDays(1);
             }

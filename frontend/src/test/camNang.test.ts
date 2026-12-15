@@ -7,10 +7,24 @@ import { GUIDE_ARTICLES, guideArticle, guideDocumentTitle, guideUpdated } from '
 import { INTERVIEW_SAMPLES, COMMON_INTRO_QUESTION, fillPosition } from '@/data/interviewSamples'
 
 describe('Cẩm nang', () => {
-  it('bài nghề bếp chép nguyên văn ba câu đầu của bộ câu Klaus đã duyệt', () => {
-    const a = guideArticle('phong-van-tieng-duc-nghe-bep')!
-    const bank = [COMMON_INTRO_QUESTION, ...INTERVIEW_SAMPLES.klaus].map((q) => fillPosition(q, a.occupationNameDe))
-    expect(a.questions.map((q) => q.de)).toEqual(bank.slice(0, a.questions.length))
+  it('mọi bài cẩm nang theo nghề đều chép nguyên văn ba câu đầu của ngân hàng câu đã duyệt', () => {
+    const personaBySlug: Record<string, keyof typeof INTERVIEW_SAMPLES> = {
+      'phong-van-tieng-duc-nghe-bep': 'klaus',
+      'phong-van-tro-ly-y-khoa-mfa': 'sarah',
+      'phong-van-nghe-phuc-vu-ban-kellner': 'niklas',
+      'mau-cau-phong-van-le-tan-khach-san': 'nina',
+      'mau-cau-phong-van-van-hanh-may': 'max',
+      'phong-van-tho-lam-banh-baecker': 'thomas',
+    }
+    expect(GUIDE_ARTICLES.length).toBeGreaterThanOrEqual(6)
+    for (const a of GUIDE_ARTICLES) {
+      const persona = personaBySlug[a.slug]
+      expect(persona, `Thiếu ánh xạ persona cho ${a.slug}`).toBeDefined()
+      const bank = [COMMON_INTRO_QUESTION, ...INTERVIEW_SAMPLES[persona]].map((q) =>
+        fillPosition(q, a.occupationNameDe),
+      )
+      expect(a.questions.map((q) => q.de), a.slug).toEqual(bank.slice(0, a.questions.length))
+    }
   })
 
   it('slug duy nhất, ngày đăng hợp lệ, mỗi bài có FAQ và câu trả lời mẫu', () => {

@@ -16,6 +16,8 @@ export const PAGE_LASTMOD: Readonly<Record<string, string>> = {
   '/cam-nang': '2026-11-08',
   '/mydeutschflow-la-gi': '2026-11-14',
   '/chi-phi': '2026-11-14',
+  '/tra-tu': '2026-12-15',
+  '/trung-tam/lo-trinh-chay-thu': '2026-12-15',
 }
 
 /** Trang nghề luyện thi `/luyen-thi/[slug]/` — nội dung ở `@/data/germanExams`. */

@@ -9,6 +9,7 @@ import { absoluteUrl } from '@/lib/siteUrl'
 import { GaBtn } from '@/components/ui-v2/GaBtn'
 import { GaGlyphMark } from '@/components/ui-v2/GaGlyphMark'
 import { TelcSprachbausteineQuiz } from '@/components/marketing/TelcSprachbausteineQuiz'
+import { TelcB1ScoreCalculator } from '@/components/marketing/TelcB1ScoreCalculator'
 import { LandingHeader } from '@/components/landing-v2/LandingHeader'
 import { LandingFooter } from '@/components/landing-v2/LandingFooter'
 import { MobileStickyCta } from '@/components/landing-v2/MobileStickyCta'
@@ -189,6 +190,7 @@ export default function ExamPage({ params }: { params: { slug: string } }) {
           {isTelcB1 && (
             <>
               <TelcPassThresholdCard />
+              <TelcB1ScoreCalculator />
               <TelcSprachbausteineQuiz />
             </>
           )}

@@ -73,6 +73,9 @@ export function SchoolsPage() {
             <GaBtn asChild variant="ghost" size="lg" className="w-full sm:w-auto">
               <a href={`#${TEACHER_ANCHOR}`}>{t('hero.ctaTeacher')}</a>
             </GaBtn>
+            <GaBtn asChild variant="ghost" size="lg" className="w-full sm:w-auto">
+              <Link href="/trung-tam/lo-trinh-chay-thu/">Lộ trình chạy thử 2 tuần (PDF)</Link>
+            </GaBtn>
           </div>
         </section>
 
