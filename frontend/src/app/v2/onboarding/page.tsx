@@ -43,6 +43,7 @@ import { LevelStep } from "@/features/onboarding/steps/LevelStep";
 import { RhythmStep } from "@/features/onboarding/steps/RhythmStep";
 import { FocusStep } from "@/features/onboarding/steps/FocusStep";
 import { GaBtn, GaGlyph, GaIcon } from "@/components/ui-v2";
+import { AppStoreQrBox } from "@/components/landing-v2/AppStoreQr";
 import { GaAuthShell } from "../authShared";
 import { OrgLiteWizard, type LiteProfilePayload } from "./OrgLiteWizard";
 
@@ -682,6 +683,22 @@ function V2OnboardingFunnel() {
                 {t("signup.cta")} <ArrowRight size={14}/>
               </GaBtn>
               <p className="text-ga-caption text-ga-muted">{t("signup.haveAccount")} <Link href="/v2/login" className="font-bold text-ga-ink underline">{t("signup.login")}</Link></p>
+              <div className="border-t border-ga-border pt-4">
+                <AppStoreQrBox
+                  placement="onboarding_gate"
+                  compact
+                  eyebrow={locale === "de" ? "iPhone-App · App Store" : locale === "en" ? "iPhone App · App Store" : "Ứng dụng iPhone · App Store"}
+                  title={locale === "de" ? "Auf dem iPhone weiterlernen" : locale === "en" ? "Continue on iPhone" : "Học tiếp trên ứng dụng iPhone"}
+                  description={
+                    locale === "de"
+                      ? "QR-Code mit dem iPhone scannen, um die offizielle App zu laden. Dein Konto bleibt synchron."
+                      : locale === "en"
+                        ? "Scan with your iPhone camera to get the official app. Your progress stays synced across web and iOS."
+                        : "Quét mã QR bằng iPhone để tải ứng dụng chính thức trên App Store. Tiến độ đồng bộ giữa web và iPhone."
+                  }
+                  ctaLabel={locale === "de" ? "Im App Store öffnen" : locale === "en" ? "Open App Store" : "Mở trên App Store"}
+                />
+              </div>
             </motion.div>
           )}
 

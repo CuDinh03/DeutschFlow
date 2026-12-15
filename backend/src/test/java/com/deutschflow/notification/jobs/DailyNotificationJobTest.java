@@ -13,6 +13,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.lang.reflect.Method;
+import java.sql.Timestamp;
+import java.time.ZoneId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -41,9 +43,9 @@ class DailyNotificationJobTest {
 
     /** Reflectively invoke the package-private logic we need to exercise. */
     private void invokeSendReviewDueIfNeeded(User student) throws Exception {
-        Method m = DailyNotificationJob.class.getDeclaredMethod("sendReviewDueIfNeeded", long.class);
+        Method m = DailyNotificationJob.class.getDeclaredMethod("sendReviewDueIfNeeded", long.class, ZoneId.class);
         m.setAccessible(true);
-        m.invoke(job, student.getId());
+        m.invoke(job, student.getId(), ZoneId.of("Asia/Ho_Chi_Minh"));
     }
 
     @Test
@@ -81,8 +83,8 @@ class DailyNotificationJobTest {
         User student = User.builder().id(7L).build();
         // 1st queryForObject(Integer.class) → the due-count query
         when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), eq(7L))).thenReturn(5);
-        // 2nd queryForObject(Long.class)    → the "already sent today?" guard
-        when(jdbcTemplate.queryForObject(anyString(), eq(Long.class), eq(7L))).thenReturn(0L);
+        // 2nd queryForObject(Long.class)    → the "already sent today?" guard (user timezone dayStart)
+        when(jdbcTemplate.queryForObject(anyString(), eq(Long.class), eq(7L), any(Timestamp.class))).thenReturn(0L);
 
         invokeSendReviewDueIfNeeded(student);
 
@@ -94,11 +96,11 @@ class DailyNotificationJobTest {
     void sendReviewDueIfNeeded_alreadySent_skips() throws Exception {
         User student = User.builder().id(7L).build();
         when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), eq(7L))).thenReturn(5);
-        when(jdbcTemplate.queryForObject(anyString(), eq(Long.class), eq(7L))).thenReturn(1L);
+        when(jdbcTemplate.queryForObject(anyString(), eq(Long.class), eq(7L), any(Timestamp.class))).thenReturn(1L);
 
         invokeSendReviewDueIfNeeded(student);
 
         verify(userNotificationService, never()).onReviewDue(anyLong(), any(Integer.class));
-        verify(jdbcTemplate, times(1)).queryForObject(anyString(), eq(Long.class), eq(7L));
+        verify(jdbcTemplate, times(1)).queryForObject(anyString(), eq(Long.class), eq(7L), any(Timestamp.class));
     }
 }

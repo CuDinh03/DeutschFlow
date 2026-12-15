@@ -10,6 +10,7 @@ const disableStudyReminder = jest.fn().mockResolvedValue(undefined)
 const clearDeliveredNotifications = jest.fn().mockResolvedValue(undefined)
 const chatOutboxClear = jest.fn()
 const srsOfflineClear = jest.fn()
+const adReset = jest.fn()
 const clearActiveSession = jest.fn().mockResolvedValue(undefined)
 
 jest.mock('@/stores/useTourStore', () => ({
@@ -23,6 +24,9 @@ jest.mock('@/stores/useChatOutboxStore', () => ({
 }))
 jest.mock('@/stores/useSrsOfflineStore', () => ({
   useSrsOfflineStore: { getState: () => ({ clear: srsOfflineClear }) },
+}))
+jest.mock('@/stores/useAdStore', () => ({
+  useAdStore: { getState: () => ({ reset: adReset }) },
 }))
 jest.mock('@/lib/activeSession', () => ({
   clearActiveSession: (...a: unknown[]) => clearActiveSession(...a),
@@ -66,6 +70,7 @@ describe('clearDeviceSessionState', () => {
       expect(clearDeliveredNotifications).toHaveBeenCalledTimes(1)
       expect(chatOutboxClear).toHaveBeenCalledTimes(1)
       expect(srsOfflineClear).toHaveBeenCalledTimes(1)
+      expect(adReset).toHaveBeenCalledTimes(1)
       expect(clearActiveSession).toHaveBeenCalledTimes(1)
     })
   })

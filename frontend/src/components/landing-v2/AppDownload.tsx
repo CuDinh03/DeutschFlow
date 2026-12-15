@@ -5,7 +5,10 @@ import { useTranslations } from 'next-intl'
 import { GaBtn, GaCap } from '@/components/ui-v2'
 import { useTracking } from '@/hooks/useTracking'
 import { cn } from '@/lib/utils'
+import { ApplePlatformMark, type AppStorePlacement } from './applePlatform'
 import { APP_STORE_URL } from './links'
+
+export { ApplePlatformMark, type AppStorePlacement }
 
 /**
  * Lối tải ứng dụng iPhone chính thức (`id6785281013`) trên 15 trang công khai (v3.4).
@@ -13,17 +16,6 @@ import { APP_STORE_URL } from './links'
  * Đo riêng bằng `landing_app_store_clicked` kèm `placement` để tách khỏi phễu web `landing_cta_clicked`.
  * Chưa phát hành app Android nên chỉ ghi rõ: iPhone dùng App Store, Android dùng bản web (Sổ lời hứa).
  */
-
-export type AppStorePlacement =
-  | 'header'
-  | 'mobile_menu'
-  | 'sticky_bar'
-  | 'hero'
-  | 'app_band'
-  | 'learn_block'
-  | 'footer'
-  | 'brand_page'
-  | 'about_page'
 
 function useAppStoreClick(placement: AppStorePlacement) {
   const { trackEvent } = useTracking()
@@ -35,22 +27,6 @@ function useAppStoreClick(placement: AppStorePlacement) {
  * trong thẻ mới" bằng chữ ẩn (`sr-only`) thay vì `aria-label` để giữ chữ hiển thị trong tên đọc được (WCAG 2.5.3).
  */
 const EXTERNAL = { href: APP_STORE_URL, target: '_blank', rel: 'noopener noreferrer' } as const
-
-/** Biểu tượng Apple đơn sắc dùng chung cho huy hiệu App Store (không phải icon trang trí, chỉ rõ nền tảng iOS). */
-export function ApplePlatformMark({ size = 16, className }: { size?: number; className?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={cn('shrink-0', className)}
-    >
-      <path d="M16.365 12.633c.024 2.662 2.336 3.548 2.362 3.56-.02.062-.369 1.264-1.218 2.504-.733 1.072-1.494 2.14-2.693 2.162-1.178.022-1.557-.699-2.905-.699-1.347 0-1.77.677-2.883.721-1.156.044-2.037-1.16-2.776-2.228-1.511-2.185-2.666-6.173-1.115-8.867.77-1.338 2.147-2.186 3.64-2.208 1.136-.022 2.208.765 2.905.765.696 0 2.003-.946 3.377-.807.575.024 2.189.232 3.225 1.749-.084.052-1.925 1.123-1.919 3.348ZM14.152 6.08c.616-.746 1.031-1.784.918-2.82-.888.036-1.963.592-2.6 1.338-.571.66-1.071 1.716-.936 2.732.991.077 2.002-.504 2.618-1.25Z" />
-    </svg>
-  )
-}
 
 /** Chip gọn `[Apple] App iOS` trên thanh điều hướng Desktop (`>= 1280px`). */
 export function AppStoreHeaderPill({ className }: { className?: string }) {

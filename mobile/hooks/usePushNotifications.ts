@@ -104,15 +104,17 @@ async function registerForPushNotifications(): Promise<string | null> {
  *
  * Không bao giờ throw — hỏng push không được phép làm hỏng app.
  */
-export async function registerPushTokenIfGranted(): Promise<void> {
+export async function registerPushTokenIfGranted(): Promise<boolean> {
   const token = await registerForPushNotifications()
-  if (!token) return
+  if (!token) return false
   try {
     await api.post('/profile/me/push-token', { token, platform: Platform.OS })
     logPush('token registered with backend')
+    return true
   } catch (error) {
     // non-critical — push token registration failure must not break the app
     logPush('failed to send token to /profile/me/push-token', error)
+    return false
   }
 }
 

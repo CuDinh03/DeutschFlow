@@ -26,6 +26,8 @@ jest.mock('@/lib/paywall', () => ({
 import { Alert } from 'react-native'
 import { handleAiError, RENEWING_QUOTA_MESSAGE } from '@/lib/upsell'
 import { MINOR_AUDIO_BLOCKED_CODE, registerMinorAudioBlockedPresenter } from '@/lib/minorAudio'
+import { registerAiEnergyPresenter } from '@/lib/ads/aiEnergyPrompt'
+import { useAdStore } from '@/stores/useAdStore'
 
 const minorError = (reason: string) => ({
   response: {
@@ -43,6 +45,8 @@ beforeEach(() => {
 afterEach(() => {
   alertSpy.mockRestore()
   registerMinorAudioBlockedPresenter(null)
+  registerAiEnergyPresenter(null)
+  useAdStore.getState().reset()
   mockPlanState.plan = null
   mockPaywall.PAYWALL_ENABLED = false
   mockPaywall.PRO_UNLOCKED_FREE = false
@@ -135,6 +139,41 @@ describe('hết lượt AI khi đang dùng thử (M-8)', () => {
     handleAiError(dailyQuota)
 
     expect(alertSpy).toHaveBeenCalledWith('Hết lượt AI', 'AI token quota exceeded.', expect.any(Array))
+  })
+
+  test('FREE hết trial + server bật Rewarded Ad + còn lượt ngày → mở AiEnergySheet thay Alert', () => {
+    const adPresenter = jest.fn()
+    registerAiEnergyPresenter(adPresenter)
+    mockPlanState.plan = { planCode: 'DEFAULT', tier: 'FREE', isTrial: false, source: 'WEB' }
+    useAdStore.setState({
+      config: {
+        enabled: true,
+        eligible: true,
+        interstitialEnabled: false,
+        rewardTokensPerView: 8000,
+        rewardDailyCap: 5,
+        rewardUsedToday: 1,
+        adBonusRemaining: 0,
+        interstitialCooldownSec: 900,
+        interstitialDailyCap: 3,
+        iosRewardedUnitId: 'test',
+        androidRewardedUnitId: '',
+        iosInterstitialUnitId: '',
+        androidInterstitialUnitId: '',
+      },
+    })
+
+    handleAiError(dailyQuota)
+
+    expect(adPresenter).toHaveBeenCalledWith(
+      expect.objectContaining({
+        placement: 'AI_QUOTA_WALL',
+        rewardTokensPerView: 8000,
+        remainingTodayAds: 4,
+        rewardDailyCap: 5,
+      }),
+    )
+    expect(alertSpy).not.toHaveBeenCalled()
   })
 })
 

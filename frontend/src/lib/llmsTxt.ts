@@ -33,7 +33,9 @@ export function buildLlmsTxt(): string {
     `- [Phỏng vấn theo nghề](${absoluteUrl('/phong-van/')}): câu hỏi phỏng vấn tiếng Đức tiêu biểu và từ chuyên môn cho từng nghề`,
     `- [Luyện thi](${absoluteUrl('/luyen-thi/')}): cấu trúc đề, cách tính điểm, checklist ôn thi`,
     `- [Chấm thử bài viết](${absoluteUrl('/free-grade/')}): AI chấm bài viết tiếng Đức theo thang 100 và nhận xét, miễn phí`,
+    `- [Tra cứu mạo từ der/die/das & từ vựng nghề](${absoluteUrl('/tra-tu/')}): lọc theo giống từ và nghề phỏng vấn, có chế độ tự nhẩm miễn phí`,
     `- [Cho trung tâm tiếng Đức](${absoluteUrl('/trung-tam/')}): học viên luyện nói mỗi ngày, AI chấm nháp, giáo viên nghe bản ghi âm rồi chốt điểm; báo giá trong buổi demo, chạy thử 2 tuần miễn phí`,
+    `- [Lộ trình chạy thử 2 tuần cho trung tâm](${absoluteUrl('/trung-tam/lo-trinh-chay-thu/')}): tài liệu triển khai 14 ngày (in / lưu PDF)`,
     `- [Chi phí](${absoluteUrl('/chi-phi/')}): gói Miễn phí, Pro và Tăng tốc`,
     `- [Về chúng tôi](${absoluteUrl('/about/')})`,
     '',
@@ -44,9 +46,47 @@ export function buildLlmsTxt(): string {
     ...guides,
     '',
     '## Khác',
+    `- [Bản tóm tắt đầy đủ cho trợ lý AI (llms-full.txt)](${absoluteUrl('/llms-full.txt')})`,
     `- [Sơ đồ trang (sitemap)](${absoluteUrl('/sitemap.xml')})`,
     `- [Chính sách bảo mật](${absoluteUrl('/privacy/')})`,
     `- [Hỗ trợ](${absoluteUrl('/support/')})`,
     '',
+  ].join('\n')
+}
+
+/**
+ * `/llms-full.txt` (Wave 1, W1-5): bản markdown mở rộng gồm cấu trúc từng kỳ thi, tóm tắt câu hỏi
+ * phỏng vấn đã duyệt và từ vựng cốt lõi theo nghề để trợ lý AI trích dẫn chính xác, không bịa số liệu.
+ */
+export function buildLlmsFullTxt(): string {
+  const examBlocks = GERMAN_EXAMS.flatMap((e) => [
+    `### ${e.name} (${absoluteUrl(`/luyen-thi/${e.slug}/`)})`,
+    `- Vai trò: ${e.slug === 'telc-b1' ? 'Có phòng thi thử trực tuyến 4 kỹ năng + công cụ ước lượng điểm đỗ 60%' : 'Hướng dẫn cấu trúc đề, cách tính điểm và checklist ôn thi'}`,
+    `- Tóm tắt: ${e.overview}`,
+    `- Cách tính điểm: ${e.scoring}`,
+    `- Các phần thi: ${e.modules.map((m) => `${m.name}${m.durationMin ? ` (~${m.durationMin} phút)` : ''}`).join(' · ')}`,
+    '',
+  ])
+
+  const guideBlocks = GUIDE_ARTICLES.flatMap((g) => [
+    `### ${g.title} — ${g.occupationNameDe} (${absoluteUrl(`/cam-nang/${g.slug}/`)})`,
+    `- Người phỏng vấn AI: ${g.interviewer} · Trang nghề: ${absoluteUrl(`/phong-van/${g.occupationCode}/`)}`,
+    `- Câu hỏi tiêu biểu đã duyệt:`,
+    ...g.questions.map((q) => `  - ${q.de}`),
+    `- Từ vựng cốt lõi: ${g.vocab.slice(0, 8).map((v) => `${v.de} (${v.vi})`).join(', ')}`,
+    '',
+  ])
+
+  return [
+    buildLlmsTxt().trimEnd(),
+    '',
+    '---',
+    '',
+    '## Chi tiết cấu trúc kỳ thi',
+    '',
+    ...examBlocks,
+    '## Chi tiết câu hỏi phỏng vấn & từ vựng theo nghề (đã duyệt)',
+    '',
+    ...guideBlocks,
   ].join('\n')
 }

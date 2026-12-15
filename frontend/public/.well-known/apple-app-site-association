@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "4M3CU3X9SS.com.cudinh.mydeutschflow",
+        "paths": [
+          "/phong-van/*",
+          "/luyen-thi/*",
+          "/cam-nang/*",
+          "/v2/activate",
+          "/v2/onboarding"
+        ]
+      }
+    ]
+  }
+}

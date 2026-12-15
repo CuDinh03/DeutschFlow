@@ -24,6 +24,10 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.cudinh.mydeutschflow",
+      "associatedDomains": [
+        "applinks:mydeutschflow.com",
+        "applinks:www.mydeutschflow.com"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSAppTransportSecurity": {

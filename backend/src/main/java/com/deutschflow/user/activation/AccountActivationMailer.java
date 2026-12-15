@@ -64,9 +64,12 @@ public class AccountActivationMailer {
                     "Nhấn vào liên kết dưới đây để đặt mật khẩu và bắt đầu học:\n\n" +
                     "    " + link + "\n\n" +
                     "Liên kết có hiệu lực trong " + ttlDays + " ngày và chỉ dùng được một lần.\n" +
+                    "Sau khi đặt mật khẩu xong, bạn có thể học ngay trên:\n" +
+                    "- Ứng dụng iPhone (App Store): https://apps.apple.com/app/id6785281013\n" +
+                    "- Trình duyệt web (máy tính & Android): " + webUrl + "/v2/login\n\n" +
                     "Nếu liên kết đã hết hạn, bạn vẫn vào được bằng chức năng \"Quên mật khẩu\" trên trang đăng nhập.\n\n" +
                     "Nếu bạn không mong đợi email này, hãy bỏ qua nó.\n\n" +
-                    "DeutschFlow Team"
+                    "myDeutschFlow Team"
             );
             mail.send("account-activation", msg);
             log.info("[Activation] đã gửi email kích hoạt tới {} (org={})", to, orgName);

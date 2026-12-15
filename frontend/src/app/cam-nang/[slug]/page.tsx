@@ -12,6 +12,7 @@ import { PublicShell } from '@/components/landing-v2/PublicShell'
 import { PersonaPortrait } from '@/components/landing-v2/PersonaPortrait'
 import { START_HREF } from '@/components/landing-v2/links'
 import { GuideVocabDeck } from '@/components/marketing/GuideVocabDeck'
+import { NativeSponsorCard } from '@/components/public/NativeSponsorCard'
 
 /**
  * Bài Cẩm nang `/cam-nang/[slug]/` (đợt D, 08/11/2026) — chỉ tiếng Việt, nội dung ở `data/camNang.ts`.
@@ -328,6 +329,8 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
               <Link href={startHref}>Mở buổi luyện {a.crumb}</Link>
             </GaBtn>
           </div>
+
+          <NativeSponsorCard surface="WEB_CAM_NANG" occupation={a.occupationCode} />
         </aside>
       </div>
     </PublicShell>

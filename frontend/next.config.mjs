@@ -116,7 +116,16 @@ const nextConfig = {
   },
 
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      {
+        source: '/.well-known/apple-app-site-association',
+        headers: [
+          { key: 'Content-Type', value: 'application/json' },
+          { key: 'Cache-Control', value: 'public, max-age=3600' },
+        ],
+      },
+      { source: '/:path*', headers: securityHeaders },
+    ];
   },
 
   // ── Khai tử bề mặt đăng nhập v1 (đợt 0 của kế hoạch xoá cây v1) ───────────────

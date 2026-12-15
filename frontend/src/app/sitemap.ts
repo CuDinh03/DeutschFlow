@@ -80,6 +80,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Trang giới thiệu cho truy vấn thương hiệu (13/11/2026) — chỉ tiếng Việt.
     { url: absoluteUrl('/mydeutschflow-la-gi/'), lastModified: PAGE_LASTMOD['/mydeutschflow-la-gi'], changeFrequency: 'monthly', priority: 0.7 },
     { url: absoluteUrl('/chi-phi/'), lastModified: PAGE_LASTMOD['/chi-phi'], changeFrequency: 'monthly', priority: 0.7 },
+    { url: absoluteUrl('/tra-tu/'), lastModified: PAGE_LASTMOD['/tra-tu'], changeFrequency: 'weekly', priority: 0.8 },
+    { url: absoluteUrl('/trung-tam/lo-trinh-chay-thu/'), lastModified: PAGE_LASTMOD['/trung-tam/lo-trinh-chay-thu'], changeFrequency: 'monthly', priority: 0.7 },
     ...GUIDE_ARTICLES.map((g) => ({ url: absoluteUrl(`/cam-nang/${g.slug}/`), lastModified: guideUpdated(g), changeFrequency: 'monthly' as const, priority: 0.7 })),
     // `/giao-vien-mien-phi/` đã gộp vào trang trung tâm (đợt 3a, 301 trong next.config) — không liệt kê.
   ]
